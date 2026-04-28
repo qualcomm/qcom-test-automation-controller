@@ -6,15 +6,18 @@
 set -e
 
 PRISTINE=1
+BUILD_UI=ON
 
 for arg in "$@"; do
     case "$arg" in
         --pristine)    PRISTINE=1 ;;
         --incremental) PRISTINE=0 ;;
+        --no-gui)      BUILD_UI=OFF ;;
         *)
-            echo "Usage: $0 [--pristine|--incremental]"
+            echo "Usage: $0 [--pristine|--incremental] [--no-gui]"
             echo "  --pristine     Delete build/, __Builds/, and cached downloads (default)"
             echo "  --incremental  Reuse existing build tree and downloaded libraries"
+            echo "  --no-gui       Build just low-level libraries without the UI application"
             exit 1 ;;
     esac
 done
@@ -102,6 +105,7 @@ cmake -S . -B "build/${DISTRO}/Debug" \
     -DCMAKE_GENERATOR=Ninja \
     -DCMAKE_BUILD_TYPE=Debug \
     -DCMAKE_CXX_FLAGS_INIT=-DQT_QML_DEBUG \
+    -DBUILD_UI=${BUILD_UI} \
     ${CMAKE_DISTRO_FLAG}
 cmake --build "build/${DISTRO}/Debug" --parallel "${NPROC}"
 
@@ -114,12 +118,23 @@ cmake -S . -B "build/${DISTRO}/Release" \
     -DCMAKE_COLOR_DIAGNOSTICS=ON \
     -DCMAKE_GENERATOR=Ninja \
     -DCMAKE_BUILD_TYPE=Release \
+    -DBUILD_UI=${BUILD_UI} \
     ${CMAKE_DISTRO_FLAG}
 cmake --build "build/${DISTRO}/Release" --parallel "${NPROC}"
 
 ###############################################################################
 # Qt Runtime Deployment
+#
+# Only meaningful for a GUI build: --no-gui builds no Qt GUI applications, so
+# there is nothing to bundle the Qt Gui/Widgets/Multimedia stack for.
 ###############################################################################
+
+if [ "$BUILD_UI" = "OFF" ]; then
+    echo ""
+    echo "--no-gui: skipping Qt runtime deployment (no GUI applications were built)."
+    echo "Check __Builds directory"
+    exit 0
+fi
 
 echo ""
 echo "=========================================================="
