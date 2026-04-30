@@ -5,6 +5,21 @@
 setlocal EnableDelayedExpansion
 
 @REM ---------------------------------------------------------------------------
+@REM  Parse arguments
+@REM ---------------------------------------------------------------------------
+set PRISTINE=1
+
+:parse_args
+if "%~1"=="--pristine"    ( set PRISTINE=1 & shift & goto :parse_args )
+if "%~1"=="--incremental" ( set PRISTINE=0 & shift & goto :parse_args )
+if not "%~1"=="" (
+    echo Usage: build.bat [--pristine^|--incremental]
+    echo   --pristine     Delete build\, __Builds\, and cached downloads ^(default^)
+    echo   --incremental  Reuse existing build tree and downloaded libraries
+    exit /b 1
+)
+
+@REM ---------------------------------------------------------------------------
 @REM  Detect host architecture (native build only)
 @REM ---------------------------------------------------------------------------
 if /i "%PROCESSOR_ARCHITECTURE%"=="ARM64" (
@@ -161,8 +176,12 @@ if /i "%ARCH%"=="ARM64" (
 @REM ---------------------------------------------------------------------------
 set "PATH=%QTBIN%;%PATH%"
 
-if exist build rmdir /s /q build
-if exist __Builds rmdir /s /q __Builds
+if "%PRISTINE%"=="1" (
+    if exist build    rmdir /s /q build
+    if exist __Builds rmdir /s /q __Builds
+    del /q third-party\*.tgz 2>nul
+    del /q third-party\*.zip 2>nul
+)
 
 cmake -S . -B build\Debug -DCMAKE_PREFIX_PATH="%QTBIN%\.." ^
     -DCMAKE_COLOR_DIAGNOSTICS=ON ^
