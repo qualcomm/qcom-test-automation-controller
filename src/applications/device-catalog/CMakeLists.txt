@@ -88,12 +88,7 @@ install(TARGETS ${APP_NAME}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
 
-qt_generate_deploy_app_script(
-    TARGET DeviceCatalog
-    OUTPUT_SCRIPT deploy_script
-    NO_UNSUPPORTED_PLATFORM_ERROR
-)
-install(SCRIPT ${deploy_script})
+qtac_deploy_app(DeviceCatalog)
 
 # Windows file version resource
 qtac_add_version_info(${APP_NAME} "TAC Device Catalog" "${DEVICE_CATALOG_VERSION}")
