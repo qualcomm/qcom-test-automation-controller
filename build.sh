@@ -74,7 +74,7 @@ case "$(uname)" in
     Darwin)
         DISTRO="macOS"
         CMAKE_DISTRO_FLAG=""
-        BUILD_OUTPUT_DIR="Linux"
+        BUILD_OUTPUT_DIR="macOS"
         NPROC=$(sysctl -n hw.logicalcpu)
         ;;
     *)
