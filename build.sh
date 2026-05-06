@@ -69,11 +69,13 @@ case "$(uname)" in
         DISTRO=$(. /etc/os-release && echo "$ID")
         CMAKE_DISTRO_FLAG="-DLINUX_DISTRO=${DISTRO}"
         BUILD_OUTPUT_DIR="Linux-${DISTRO}"
+        NPROC=$(nproc)
         ;;
     Darwin)
         DISTRO="macOS"
         CMAKE_DISTRO_FLAG=""
         BUILD_OUTPUT_DIR="Linux"
+        NPROC=$(sysctl -n hw.logicalcpu)
         ;;
     *)
         echo "Unsupported platform: $(uname)"
@@ -101,7 +103,7 @@ cmake -S . -B "build/${DISTRO}/Debug" \
     -DCMAKE_BUILD_TYPE=Debug \
     -DCMAKE_CXX_FLAGS_INIT=-DQT_QML_DEBUG \
     ${CMAKE_DISTRO_FLAG}
-cmake --build "build/${DISTRO}/Debug"
+cmake --build "build/${DISTRO}/Debug" --parallel "${NPROC}"
 
 ###############################################################################
 # Release Build
@@ -113,7 +115,7 @@ cmake -S . -B "build/${DISTRO}/Release" \
     -DCMAKE_GENERATOR=Ninja \
     -DCMAKE_BUILD_TYPE=Release \
     ${CMAKE_DISTRO_FLAG}
-cmake --build "build/${DISTRO}/Release"
+cmake --build "build/${DISTRO}/Release" --parallel "${NPROC}"
 
 ###############################################################################
 # Qt Runtime Deployment
