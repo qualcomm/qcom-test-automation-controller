@@ -5,6 +5,20 @@
 
 set -e
 
+PRISTINE=1
+
+for arg in "$@"; do
+    case "$arg" in
+        --pristine)    PRISTINE=1 ;;
+        --incremental) PRISTINE=0 ;;
+        *)
+            echo "Usage: $0 [--pristine|--incremental]"
+            echo "  --pristine     Delete build/, __Builds/, and cached downloads (default)"
+            echo "  --incremental  Reuse existing build tree and downloaded libraries"
+            exit 1 ;;
+    esac
+done
+
 if [ -z "$QTBIN" ]; then
     echo ""
     echo "ERROR: QTBIN is not set."
@@ -43,33 +57,63 @@ fi
 export PATH="$QTBIN:$PATH"
 
 ###############################################################################
+# Platform / distro detection
+#
+# Qualifying the build and output trees by distro ID keeps side-by-side
+# container builds (and a macOS build on the same checkout) from colliding.
+# BUILD_OUTPUT_DIR must track the CONFIGURATION set in the Common.cmake files.
+###############################################################################
+
+case "$(uname)" in
+    Linux)
+        DISTRO=$(. /etc/os-release && echo "$ID")
+        CMAKE_DISTRO_FLAG="-DLINUX_DISTRO=${DISTRO}"
+        BUILD_OUTPUT_DIR="Linux-${DISTRO}"
+        ;;
+    Darwin)
+        DISTRO="macOS"
+        CMAKE_DISTRO_FLAG=""
+        BUILD_OUTPUT_DIR="Linux"
+        ;;
+    *)
+        echo "Unsupported platform: $(uname)"
+        exit 1
+        ;;
+esac
+
+###############################################################################
 # Clean start
 ###############################################################################
 
-rm -rf build __Builds
+if [ "$PRISTINE" -eq 1 ]; then
+    rm -rf build __Builds
+    rm -f third-party/*.tgz third-party/*.zip
+fi
 
 ###############################################################################
 # Debug Build
 ###############################################################################
 
-cmake -S . -B build/Debug \
+cmake -S . -B "build/${DISTRO}/Debug" \
     -DCMAKE_PREFIX_PATH="$(dirname "$QTBIN")" \
     -DCMAKE_COLOR_DIAGNOSTICS=ON \
     -DCMAKE_GENERATOR=Ninja \
     -DCMAKE_BUILD_TYPE=Debug \
-    -DCMAKE_CXX_FLAGS_INIT=-DQT_QML_DEBUG
-cmake --build build/Debug
+    -DCMAKE_CXX_FLAGS_INIT=-DQT_QML_DEBUG \
+    ${CMAKE_DISTRO_FLAG}
+cmake --build "build/${DISTRO}/Debug"
 
 ###############################################################################
 # Release Build
 ###############################################################################
 
-cmake -S . -B build/Release \
+cmake -S . -B "build/${DISTRO}/Release" \
     -DCMAKE_PREFIX_PATH="$(dirname "$QTBIN")" \
     -DCMAKE_COLOR_DIAGNOSTICS=ON \
     -DCMAKE_GENERATOR=Ninja \
-    -DCMAKE_BUILD_TYPE=Release
-cmake --build build/Release
+    -DCMAKE_BUILD_TYPE=Release \
+    ${CMAKE_DISTRO_FLAG}
+cmake --build "build/${DISTRO}/Release"
 
 ###############################################################################
 # Qt Runtime Deployment
@@ -82,9 +126,9 @@ echo "=========================================================="
 
 QT_ROOT="$(dirname "$QTBIN")"
 
-DEPLOY_BIN_DIR="__Builds/Linux/Release/bin"
-DEPLOY_LIB_DIR="__Builds/Linux/Release/lib"
-DEPLOY_PLUGIN_DIR="__Builds/Linux/Release/plugins"
+DEPLOY_BIN_DIR="__Builds/${BUILD_OUTPUT_DIR}/Release/bin"
+DEPLOY_LIB_DIR="__Builds/${BUILD_OUTPUT_DIR}/Release/lib"
+DEPLOY_PLUGIN_DIR="__Builds/${BUILD_OUTPUT_DIR}/Release/plugins"
 
 mkdir -p "$DEPLOY_LIB_DIR"
 mkdir -p "$DEPLOY_PLUGIN_DIR"
@@ -297,7 +341,7 @@ echo "=========================================================="
 
 echo ""
 echo "Release Output:"
-echo "  __Builds/Linux/Release"
+echo "  __Builds/${BUILD_OUTPUT_DIR}/Release"
 
 echo ""
 echo "Libraries:"
