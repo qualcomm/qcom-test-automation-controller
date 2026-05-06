@@ -7,17 +7,20 @@ set -e
 
 PRISTINE=1
 BUILD_UI=ON
+BUILD_DEBUG=0
 
 for arg in "$@"; do
     case "$arg" in
         --pristine)    PRISTINE=1 ;;
         --incremental) PRISTINE=0 ;;
         --no-gui)      BUILD_UI=OFF ;;
+        --debug)       BUILD_DEBUG=1 ;;
         *)
-            echo "Usage: $0 [--pristine|--incremental] [--no-gui]"
+            echo "Usage: $0 [--pristine|--incremental] [--no-gui] [--debug]"
             echo "  --pristine     Delete build/, __Builds/, and cached downloads (default)"
             echo "  --incremental  Reuse existing build tree and downloaded libraries"
             echo "  --no-gui       Build just low-level libraries without the UI application"
+            echo "  --debug        Also build Debug configuration (Release is always built)"
             exit 1 ;;
     esac
 done
@@ -96,18 +99,20 @@ if [ "$PRISTINE" -eq 1 ]; then
 fi
 
 ###############################################################################
-# Debug Build
+# Debug Build (opt-in via --debug; Release is always built)
 ###############################################################################
 
-cmake -S . -B "build/${DISTRO}/Debug" \
-    -DCMAKE_PREFIX_PATH="$(dirname "$QTBIN")" \
-    -DCMAKE_COLOR_DIAGNOSTICS=ON \
-    -DCMAKE_GENERATOR=Ninja \
-    -DCMAKE_BUILD_TYPE=Debug \
-    -DCMAKE_CXX_FLAGS_INIT=-DQT_QML_DEBUG \
-    -DBUILD_UI=${BUILD_UI} \
-    ${CMAKE_DISTRO_FLAG}
-cmake --build "build/${DISTRO}/Debug" --parallel "${NPROC}"
+if [ "$BUILD_DEBUG" -eq 1 ]; then
+    cmake -S . -B "build/${DISTRO}/Debug" \
+        -DCMAKE_PREFIX_PATH="$(dirname "$QTBIN")" \
+        -DCMAKE_COLOR_DIAGNOSTICS=ON \
+        -DCMAKE_GENERATOR=Ninja \
+        -DCMAKE_BUILD_TYPE=Debug \
+        -DCMAKE_CXX_FLAGS_INIT=-DQT_QML_DEBUG \
+        -DBUILD_UI=${BUILD_UI} \
+        ${CMAKE_DISTRO_FLAG}
+    cmake --build "build/${DISTRO}/Debug" --parallel "${NPROC}"
+fi
 
 ###############################################################################
 # Release Build
