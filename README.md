@@ -144,31 +144,65 @@ __Builds\ARM64\Release\QTAC.exe
 > [!IMPORTANT]
 > - Installation using Qt Online Installer will require users to create a Qt account.
 > - If you're frequently working with Qt on Linux, consider adding the environment variables to `.bashrc`.
-> - Using `sudo apt install <package>` will update setup packages. Review command usage to prevent issues with other applications.
 
-1. **Qt Installation**:
-   - Install Qt 6.9+ for **GCC 64-bit** and **Qt Serial Port** and **Qt Multimedia** components using [Qt Online Installer](https://www.qt.io/download-qt-installer-oss)
-
-   > [!NOTE]
-   > Distribution Qt packages (for example `apt install qt6-base-dev`) are not supported. Ubuntu 24.04 ships Qt 6.4, which is below the 6.9 minimum. `build.sh` also requires `QTBIN` to point to a Qt Online Installer `gcc_64/bin` directory.
-2. **Build Dependencies**:
+1. **Build Tools**:
    ```bash
-   sudo apt install build-essential ninja-build libudev-dev uuid-dev libgl1-mesa-dev libfontconfig1 libfreetype6
+   sudo apt install cmake build-essential ninja-build git libudev-dev uuid-dev libgl1-mesa-dev libfontconfig1 libfreetype6
    ```
+   - `cmake` 3.24 or later
+   - `build-essential` — GCC/G++ 11 or later and make
+   - `ninja-build` — faster parallel builds (recommended)
+
    `libudev-dev` is required by `hidapi` (used for Arduino BugHopper V2 HID support); `uuid-dev` is required to link QTAC and the configuration editor; `libfontconfig1` and `libfreetype6` are required by Qt GUI (preinstalled on Ubuntu desktop).
 
-   CMake 3.24 or later is required. Ubuntu 22.04's `apt` package is CMake 3.22, which is too old; install a newer one, for example:
+   Ubuntu 22.04's `apt` package is CMake 3.22, which is too old; install a newer one, for example:
    ```bash
    pip install --user "cmake>=3.24,<4"
    ```
-3. **Runtime Dependencies**:
+
+2. **Qt 6.8+** (choose one):
+
+   **Option A**: System Qt via apt (Debian 13+ / Ubuntu 25.04+)
+   ```bash
+   sudo apt install qt6-base-dev qt6-multimedia-dev qt6-serialport-dev qt6-tools-dev
+   ```
+   > [!NOTE]
+   > Ubuntu 24.04 ships Qt 6.4 and Ubuntu 22.04 ships Qt 6.2, both below the 6.8
+   > minimum. Use Option B or C on those releases.
+
+   For `--no-gui` builds only `QCommonConsole` and `TACDev` are compiled, so fewer Qt
+   packages are needed:
+   ```bash
+   sudo apt install qt6-base-dev qt6-serialport-dev qt6-tools-dev
+   ```
+
+   **Option B**: Qt Online Installer (any distro / Ubuntu version)
+   - Install Qt 6.8+ for **GCC 64-bit**, selecting the **Qt Serial Port** and
+     **Qt Multimedia** components using the
+     [Qt Online Installer](https://www.qt.io/download-qt-installer-oss)
+
+   **Option C**: aqtinstall (scriptable, no Qt account required)
+   ```bash
+   pip install aqtinstall
+   aqt install-qt linux desktop 6.8.0 gcc_64 -m qtserialport qtmultimedia
+   ```
+
+3. **USB Access** — install the udev rule so the debug board is accessible without root:
    ```bash
    sudo cp udev-rules/99-QTAC-USB.rules /etc/udev/rules.d/
    sudo udevadm control --reload
+   sudo udevadm trigger
    ```
-4. **Environment Variable**:
+
+4. **Environment Variable** — set `QTBIN` to the Qt `bin/` directory:
+
+   System Qt (apt):
    ```bash
    export QTBIN=/usr/lib/qt6/bin
+   ```
+   Qt Online Installer or aqtinstall:
+   ```bash
+   export QTBIN=~/Qt/6.8.0/gcc_64/bin
    ```
 
 ### Build & Usage
