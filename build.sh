@@ -101,7 +101,7 @@ esac
 ###############################################################################
 
 if [ "$PRISTINE" -eq 1 ]; then
-    rm -rf build __Builds
+    rm -rf build/${DISTRO} __Builds/${BUILD_OUTPUT_DIR}
     rm -f third-party/*.tgz third-party/*.zip
 fi
 
