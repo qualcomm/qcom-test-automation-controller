@@ -315,5 +315,15 @@ echo ""
 echo "Plugin Count:"
 find "$DEPLOY_PLUGIN_DIR" -type f | wc -l
 
+if [ -f "docs/tools/generate-docs.py" ] && command -v python3 &>/dev/null; then
+    if python3 -c "import sphinx, myst_parser, sphinx_rtd_theme" &>/dev/null; then
+        echo ""
+        echo "Building HTML documentation..."
+        (cd docs/tools && python3 generate-docs.py) || exit 1
+    else
+        echo "WARNING: HTML documentation build skipped (missing Sphinx dependencies)."
+    fi
+fi
+
 echo ""
 echo "Check __Builds directory"
