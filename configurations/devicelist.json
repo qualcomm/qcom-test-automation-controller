@@ -676,7 +676,7 @@
             "description": "FTDI-LITE SDX95 QMP5",
             "name": "SDX95 QMP5",
             "platform_id": 68,
-            "revision": 3,
+            "revision": 4,
             "usb_descriptor": "ALPACA-LITE SDX95 QMP5"
         },
         {
@@ -816,6 +816,15 @@
             "usb_descriptor": "IQ10rrd"
         },
         {
+            "configPath": "../../../../configurations/TAC_PIC32CXAuto_86.tcnf",
+            "debugBoardType": 4,
+            "description": "NordAU/SecaAU RIDE",
+            "name": "NordAU/SecaAU RIDE",
+            "platform_id": 86,
+            "revision": 25,
+            "usb_descriptor": "KARUSSELLV2"
+        },
+        {
             "configPath": "../../../../configurations/TAC_PSOC_87.tcnf",
             "debugBoardType": 2,
             "description": "HAWI QRD PSOC",
@@ -834,7 +843,7 @@
             "description": "MTP7950 (Mavros) FTDI IO",
             "name": "Mavros MTP7950",
             "platform_id": 90,
-            "revision": 33,
+            "revision": 34,
             "usb_descriptor": "ALPACA-LITE MTP7950"
         },
         {
@@ -847,7 +856,7 @@
             "description": "FTDI-LITE SDX85 QMP",
             "name": "SDX85 QMP",
             "platform_id": 91,
-            "revision": 10,
+            "revision": 11,
             "usb_descriptor": "ALPACA-LITE SDX85 QMP"
         },
         {
@@ -913,9 +922,9 @@
             "description": "AR TAC config",
             "name": "CACAO (XRV5100/XRV5105)",
             "platform_id": 99,
-            "revision": 34,
+            "revision": 35,
             "usb_descriptor": "ALPACA-LITE FOR AR"
         }
     ],
-    "modification_date": "Wed Nov 25 19:27:30 2026"
+    "modification_date": "Tue Dec 1 21:04:31 2026"
 }
