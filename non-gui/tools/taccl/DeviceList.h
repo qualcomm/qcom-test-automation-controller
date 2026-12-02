@@ -1,4 +1,5 @@
 // Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+// SPDX-License-Identifier: BSD-3-Clause
 //
 // Section 1 – Device Discovery (`taccl list`)
 // Section 2 – Version subcommand (`taccl version`)

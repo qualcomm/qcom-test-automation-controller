@@ -1,4 +1,5 @@
 // Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+// SPDX-License-Identifier: BSD-3-Clause
 //
 // Section 6 – Boot Sequences (`taccl boot --mode=<mode>`)
 

@@ -1,3 +1,5 @@
+// Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+// SPDX-License-Identifier: BSD-3-Clause
 #include <qtac/String.h>
 #include <qtac/StringList.h>
 #include <cassert>

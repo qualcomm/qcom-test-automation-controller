@@ -1,4 +1,5 @@
 // Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+// SPDX-License-Identifier: BSD-3-Clause
 //
 // RAII wrapper around a TAC_HANDLE plus helpers to resolve a device from
 // either a port name or a serial number (with TACCL_DEVICE / TACCL_SERIAL

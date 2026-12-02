@@ -1,3 +1,5 @@
+// Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+// SPDX-License-Identifier: BSD-3-Clause
 #include <qtac/List.h>
 #include <qtac/Map.h>
 #include <qtac/Variant.h>
