@@ -111,7 +111,9 @@ if ($MockPayload) {
     if (-not (Test-Path $BinDir)) {
         throw "Build output not found: $BinDir. Run build_nongui.bat first."
     }
-    Copy-Item (Join-Path $BinDir '*') (Join-Path $data 'app') -Recurse -Force
+    Get-ChildItem (Join-Path $BinDir '*') |
+        Where-Object { $_.Name -notlike 'test_*' } |
+        Copy-Item -Destination (Join-Path $data 'app') -Recurse -Force
     if (Test-Path (Join-Path $LibDir 'TACDev.lib')) {
         Copy-Item (Join-Path $LibDir 'TACDev.lib') (Join-Path $data 'lib') -Force
     } else {
