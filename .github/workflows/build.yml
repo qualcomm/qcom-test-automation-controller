@@ -375,11 +375,6 @@ jobs:
     steps:
     - uses: actions/checkout@v6
 
-    - name: Set up MSVC x64 environment
-      uses: ilammy/msvc-dev-cmd@v1
-      with:
-        arch: x64
-
     - name: Restore FTDI archive on Windows
       uses: actions/cache/restore@v5
       with:
@@ -387,10 +382,8 @@ jobs:
         key: ftdi-windows-2.12.36.4
 
     - name: Build non-gui
-      shell: pwsh
-      run: |
-        cmake -S non-gui -B build\non-gui -G Ninja -DCMAKE_BUILD_TYPE=Release
-        cmake --build build\non-gui -j4
+      shell: cmd
+      run: build_nongui.bat
 
     - name: Run unit tests
       shell: pwsh
@@ -440,11 +433,6 @@ jobs:
     steps:
     - uses: actions/checkout@v6
 
-    - name: Set up MSVC ARM64 environment
-      uses: ilammy/msvc-dev-cmd@v1
-      with:
-        arch: arm64
-
     - name: Restore FTDI archive for ARM64
       uses: actions/cache/restore@v5
       with:
@@ -452,10 +440,8 @@ jobs:
         key: ftdi-windows-arm64-2.12.36.20
 
     - name: Build non-gui
-      shell: pwsh
-      run: |
-        cmake -S non-gui -B build\non-gui -G Ninja -DCMAKE_BUILD_TYPE=Release
-        cmake --build build\non-gui -j4
+      shell: cmd
+      run: build_nongui.bat
 
     - name: Run unit tests
       shell: pwsh
