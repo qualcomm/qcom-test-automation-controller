@@ -320,7 +320,7 @@ jobs:
     - name: Install dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install -y ninja-build libudev-dev
+        sudo apt-get install -y ninja-build libudev-dev dpkg-dev patchelf
 
     - name: Restore FTDI archive on Linux
       uses: actions/cache/restore@v5
@@ -353,15 +353,22 @@ jobs:
         "non-gui/__Builds/Linux/Release/bin/update-device-list" "dir=$configRoot"
         cp "$configRoot/devicelist.json" "configurations/devicelist.json"
 
+    - name: Package QTAC-nogui (.deb)
+      run: |
+        chmod +x non-gui/packaging/linux/package_QTAC_nogui.sh
+        VERSION=$(grep -oP 'QTAC_VERSION "\K[^"]+' src/libraries/qcommon-console/version.cmake || echo "0.0.0")
+        ARCH=$(uname -m | sed 's/x86_64/amd64/;s/aarch64/arm64/')
+        PKG_NAME=qualcomm-qtac-nogui \
+        VERSION="$VERSION" \
+        ARCH="$ARCH" \
+        OUTPUT_DIR="non-gui/packaging/linux/build" \
+        bash non-gui/packaging/linux/package_QTAC_nogui.sh
+
     - name: Upload non-gui Linux artifact
       uses: actions/upload-artifact@v4
       with:
-        name: non-gui-linux-${{ matrix.os }}
-        path: |
-          non-gui/__Builds/Linux/Release/bin/taccl
-          non-gui/__Builds/Linux/Release/bin/update-device-list
-          non-gui/__Builds/Linux/Release/lib/libTACDev.so
-          configurations/devicelist.json
+        name: QTAC-${{ matrix.os }}-nogui
+        path: non-gui/packaging/linux/build/*.deb
         if-no-files-found: error
 
   build-non-gui-windows:
@@ -408,18 +415,20 @@ jobs:
         & "non-gui\__Builds\x64\Release\bin\update-device-list.exe" "dir=$configRoot"
         Copy-Item (Join-Path $configRoot "devicelist.json") "configurations\devicelist.json" -Force
 
+    - name: Build installer (QTAC-windows-x64-nogui.exe)
+      shell: pwsh
+      run: |
+        $version = (Select-String -Path 'src\libraries\qcommon-console\version.cmake' `
+            -Pattern 'QTAC_VERSION\s+"([^"]+)"').Matches[0].Groups[1].Value
+        pwsh -NoProfile -ExecutionPolicy Bypass `
+            -File non-gui\packaging\windows\build-installer.ps1 `
+            -Version $version
+
     - name: Upload non-gui Windows x64 artifact
       uses: actions/upload-artifact@v4
       with:
-        name: non-gui-windows-x64
-        path: |
-          non-gui\__Builds\x64\Release\bin\TACDev.dll
-          non-gui\__Builds\x64\Release\lib\TACDev.lib
-          non-gui\__Builds\x64\Release\bin\taccl.exe
-          non-gui\__Builds\x64\Release\bin\FTDICheck.exe
-          non-gui\__Builds\x64\Release\bin\update-device-list.exe
-          non-gui\__Builds\x64\Release\bin\ftd2xx.dll
-          configurations\devicelist.json
+        name: QTAC-windows-x64-nogui
+        path: non-gui\__Builds\installer\QTAC-windows-x64-nogui.exe
         if-no-files-found: error
 
   build-non-gui-windows-arm64:
@@ -466,24 +475,26 @@ jobs:
         & "non-gui\__Builds\ARM64\Release\bin\update-device-list.exe" "dir=$configRoot"
         Copy-Item (Join-Path $configRoot "devicelist.json") "configurations\devicelist.json" -Force
 
+    - name: Build installer (QTAC-windows-arm64-nogui.exe)
+      shell: pwsh
+      run: |
+        $version = (Select-String -Path 'src\libraries\qcommon-console\version.cmake' `
+            -Pattern 'QTAC_VERSION\s+"([^"]+)"').Matches[0].Groups[1].Value
+        pwsh -NoProfile -ExecutionPolicy Bypass `
+            -File non-gui\packaging\windows\build-installer.ps1 `
+            -Version $version
+
     - name: Upload non-gui Windows ARM64 artifact
       uses: actions/upload-artifact@v4
       with:
-        name: non-gui-windows-arm64
-        path: |
-          non-gui\__Builds\ARM64\Release\bin\TACDev.dll
-          non-gui\__Builds\ARM64\Release\lib\TACDev.lib
-          non-gui\__Builds\ARM64\Release\bin\taccl.exe
-          non-gui\__Builds\ARM64\Release\bin\FTDICheck.exe
-          non-gui\__Builds\ARM64\Release\bin\update-device-list.exe
-          non-gui\__Builds\ARM64\Release\bin\ftd2xx.dll
-          configurations\devicelist.json
+        name: QTAC-windows-arm64-nogui
+        path: non-gui\__Builds\installer\QTAC-windows-arm64-nogui.exe
         if-no-files-found: error
 
   publish-release-linux:
     name: Publish release (Linux)
     if: github.ref_type == 'tag'
-    needs: build-linux
+    needs: [build-linux, build-non-gui-linux]
     runs-on: ubuntu-22.04
     permissions:
       contents: write
@@ -552,7 +563,7 @@ jobs:
   publish-release-windows:
     name: Publish release (Windows)
     if: github.ref_type == 'tag'
-    needs: [build-windows, build-windows-arm64]
+    needs: [build-windows, build-windows-arm64, build-non-gui-windows, build-non-gui-windows-arm64]
     runs-on: windows-2022
     permissions:
       contents: write
