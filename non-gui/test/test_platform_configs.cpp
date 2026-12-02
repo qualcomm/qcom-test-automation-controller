@@ -135,13 +135,19 @@ static void test_stm32_variables()
     _STM32PlatformConfiguration cfg;
 
     const auto& vars = cfg.getVariables();
-    assert(vars.size() == 1);
+    assert(vars.size() == 2);
 
     auto it = vars.find("edl");
     assert(it != vars.end());
     assert(it->second._label       == "EDL timing (ms)");
     assert(it->second._type        == qtac::VariableType::Integer);
     assert(it->second._defaultValue.toUInt() == 100u);
+
+    auto it2 = vars.find("pon");
+    assert(it2 != vars.end());
+    assert(it2->second._label == "Power on delay (ms)");
+    assert(it2->second._type  == qtac::VariableType::Integer);
+    assert(it2->second._defaultValue.toUInt() == 500u);
 }
 
 static void test_stm32_script_has_expected_commands()
@@ -186,7 +192,7 @@ static void test_stm32_reinitialize()
 
     assert(cfg.getAllPins().size()    == 3);
     assert(cfg.getButtons().size()   == 5);
-    assert(cfg.getVariables().size() == 1);
+    assert(cfg.getVariables().size() == 2);
 }
 
 // ===========================================================================
