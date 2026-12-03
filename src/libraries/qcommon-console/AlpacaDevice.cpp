@@ -378,7 +378,7 @@ bool _AlpacaDevice::sendCommand
 			QByteArray error = _driveThread->lastErrorMessage();
 			if (error.isEmpty() == false)
 			{
-				_lastError = QString("_AlpacaDevice::setPinState(%1, %2) failed. Please check USB power supply").arg(command).arg(state).toLatin1() + " Serial returned: " + error;
+				_lastError = QString("_AlpacaDevice::setPinState(%1, %2) failed. Please check USB power supply").arg(command).arg(state).toLatin1() + ". Serial returned: " + error;
 				AppCore::writeToApplicationLogLine(_lastError);
 				throw TACException(TAC_DEVICE_INACTIVE, kSetPinError);
 			}

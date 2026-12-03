@@ -569,6 +569,16 @@ void TACPSOCDriveThread::run()
 				{
 					_protocolInterface->idle();
 				}
+				else
+				{
+					QSerialPort::SerialPortError error = _serialPort->error();
+
+					if (error != QSerialPort::NoError && error != QSerialPort::TimeoutError)
+					{
+						_lastErrorMessage = "[TACPSOCDriveThread]: " + serialPortError().toLatin1();
+						AppCore::writeToApplicationLogLine(_lastErrorMessage);
+					}
+				}
 			}
 		}
 
