@@ -38,6 +38,9 @@
 */
 
 using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -57,6 +60,137 @@ namespace TACDevInterop
 
 	public class TACDevice
 	{
+		private const uint LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR = 0x00000100;
+		private const uint LOAD_LIBRARY_SEARCH_DEFAULT_DIRS = 0x00001000;
+
+		[DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+		private static extern bool SetDllDirectory(string lpPathName);
+
+		[DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+		private static extern IntPtr LoadLibraryEx(string lpFileName, IntPtr hReservedNull, uint dwFlags);
+
+		static TACDevice()
+		{
+			try
+			{
+				if (Environment.OSVersion.Platform != PlatformID.Win32NT)
+					return;
+
+				List<string> searchRoots = new List<string>();
+				Action<string> addUniqueDir = delegate(string dir)
+				{
+					if (string.IsNullOrEmpty(dir))
+						return;
+					string cleaned = dir.Trim().Trim('"').TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+					if (string.IsNullOrEmpty(cleaned) || cleaned.IndexOfAny(Path.GetInvalidPathChars()) >= 0)
+						return;
+					foreach (string existing in searchRoots)
+					{
+						if (string.Equals(existing, cleaned, StringComparison.OrdinalIgnoreCase))
+							return;
+					}
+					searchRoots.Add(cleaned);
+				};
+
+				string appDir = AppDomain.CurrentDomain.BaseDirectory;
+				string asmLocation = typeof(TACDevice).Assembly.Location;
+				string asmDir = string.IsNullOrEmpty(asmLocation) ? null : Path.GetDirectoryName(asmLocation);
+
+				addUniqueDir(appDir);
+				if (!string.IsNullOrEmpty(asmDir))
+				{
+					addUniqueDir(asmDir);
+					// Support the installed layout where TACDevInterop.dll is under <root>\Interfaces\C#\TACDevInterop.dll.
+					DirectoryInfo parent = Directory.GetParent(asmDir);
+					if (parent != null)
+					{
+						addUniqueDir(parent.FullName);
+						if (parent.Parent != null)
+							addUniqueDir(parent.Parent.FullName);
+					}
+				}
+
+				addUniqueDir(Environment.GetEnvironmentVariable("QTAC_PATH"));
+				addUniqueDir(Environment.GetEnvironmentVariable("ALPACA_ROOT"));
+
+				string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+				if (!string.IsNullOrEmpty(programFiles))
+				{
+					addUniqueDir(Path.Combine(programFiles, "Qualcomm", "QTAC"));
+					addUniqueDir(Path.Combine(programFiles, "Qualcomm", "Alpaca"));
+				}
+
+				List<string> primaryDirs = new List<string>();
+				List<string> fallbackDirs = new List<string>();
+				foreach (string dir in searchRoots)
+				{
+					string tacDevPath;
+					string qtCorePath;
+					try
+					{
+						tacDevPath = Path.Combine(dir, "TACDev.dll");
+						qtCorePath = Path.Combine(dir, "Qt6Core.dll");
+					}
+					catch (ArgumentException)
+					{
+						continue;
+					}
+
+					if (!File.Exists(tacDevPath))
+						continue;
+
+					if (File.Exists(qtCorePath))
+					{
+						primaryDirs.Add(dir);
+					}
+					else
+					{
+						Trace.TraceWarning(
+							"TACDevInterop: Found '{0}' without companion 'Qt6Core.dll'; skipping for primary resolution and searching installed QTAC/Alpaca directories.",
+							tacDevPath);
+						fallbackDirs.Add(dir);
+					}
+				}
+
+				List<string> orderedDirs = new List<string>(primaryDirs);
+				orderedDirs.AddRange(fallbackDirs);
+
+				int lastWin32Error = 0;
+				List<string> attemptedDlls = new List<string>();
+				foreach (string dir in orderedDirs)
+				{
+					string dllPath = Path.Combine(dir, "TACDev.dll");
+					attemptedDlls.Add(dllPath);
+					IntPtr handle = LoadLibraryEx(
+						dllPath,
+						IntPtr.Zero,
+						LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_DEFAULT_DIRS);
+					if (handle != IntPtr.Zero)
+					{
+						SetDllDirectory(dir);
+						return;
+					}
+					lastWin32Error = Marshal.GetLastWin32Error();
+					Trace.TraceWarning(
+						"TACDevInterop: Failed to load '{0}' (Win32 error 0x{1:X8} / {1}); trying next candidate directory.",
+						dllPath,
+						lastWin32Error);
+				}
+
+				string errMsg = string.Format(
+					"TACDevInterop: Unable to preload TACDev.dll. Searched roots: [{0}]. Attempted DLLs: [{1}]. Last Win32 error: 0x{2:X8} ({2}).",
+					string.Join(", ", searchRoots.ToArray()),
+					attemptedDlls.Count > 0 ? string.Join(", ", attemptedDlls.ToArray()) : "none found",
+					lastWin32Error);
+				Trace.TraceError(errMsg);
+				Console.Error.WriteLine(errMsg);
+			}
+			catch (Exception ex)
+			{
+				Trace.TraceError("TACDevInterop: Exception during native library resolution: {0}", ex);
+			}
+		}
+
 		public TACDevice(string portName, string description, string serialNumber)
 		{
 			_portName = portName;
