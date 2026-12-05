@@ -31,8 +31,9 @@ __pycache__/
 # MCP logs
 examples/MCP/**/*.log
 
-# Qt build directory
+# Qt and C# build directories
 __Builds/
+**/obj/
 
 # Generated documentation
 docs/tools/_build/

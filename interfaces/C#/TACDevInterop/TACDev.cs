@@ -39,6 +39,7 @@
 
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -73,66 +74,105 @@ namespace TACDevInterop
 			if (Environment.OSVersion.Platform != PlatformID.Win32NT)
 				return;
 
-			List<string> candidateDirs = new List<string>();
+			List<string> searchRoots = new List<string>();
+			Action<string> addUniqueDir = delegate(string dir)
+			{
+				if (string.IsNullOrEmpty(dir))
+					return;
+				string normalized = dir.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+				foreach (string existing in searchRoots)
+				{
+					if (string.Equals(existing, normalized, StringComparison.OrdinalIgnoreCase))
+						return;
+				}
+				searchRoots.Add(normalized);
+			};
+
 			string appDir = AppDomain.CurrentDomain.BaseDirectory;
 			string asmLocation = typeof(TACDevice).Assembly.Location;
 			string asmDir = string.IsNullOrEmpty(asmLocation) ? null : Path.GetDirectoryName(asmLocation);
 
-			// Only prefer the application/assembly directory first if it has a complete Qt bundle alongside TACDev.dll.
-			if (!string.IsNullOrEmpty(appDir) &&
-				File.Exists(Path.Combine(appDir, "TACDev.dll")) &&
-				File.Exists(Path.Combine(appDir, "Qt6Core.dll")))
+			addUniqueDir(appDir);
+			if (!string.IsNullOrEmpty(asmDir))
 			{
-				candidateDirs.Add(appDir);
-			}
-			if (!string.IsNullOrEmpty(asmDir) &&
-				!string.Equals(asmDir, appDir, StringComparison.OrdinalIgnoreCase) &&
-				File.Exists(Path.Combine(asmDir, "TACDev.dll")) &&
-				File.Exists(Path.Combine(asmDir, "Qt6Core.dll")))
-			{
-				candidateDirs.Add(asmDir);
-			}
-
-			// Standard installed product locations (matching TACDev.py).
-			candidateDirs.Add(@"C:\Program Files\Qualcomm\QTAC");
-			candidateDirs.Add(@"C:\Program Files\Qualcomm\Alpaca");
-
-			// Local development build locations walking up from BaseDirectory and CurrentDirectory.
-			string[] startDirs = new string[] { appDir, Environment.CurrentDirectory };
-			foreach (string start in startDirs)
-			{
-				if (string.IsNullOrEmpty(start))
-					continue;
-				DirectoryInfo cur = new DirectoryInfo(start);
-				for (int depth = 0; depth < 8 && cur != null; depth++, cur = cur.Parent)
+				addUniqueDir(asmDir);
+				// Support the installed layout where TACDevInterop.dll is under <root>\Interfaces\C#\TACDevInterop.dll.
+				DirectoryInfo parent = Directory.GetParent(asmDir);
+				if (parent != null)
 				{
-					candidateDirs.Add(Path.Combine(cur.FullName, @"__Builds\x64\Release\bin"));
-					candidateDirs.Add(Path.Combine(cur.FullName, @"__Builds\x64\Debug\bin"));
+					addUniqueDir(parent.FullName);
+					if (parent.Parent != null)
+						addUniqueDir(parent.Parent.FullName);
 				}
 			}
 
-			// Fallback to appDir / asmDir if TACDev.dll is present without Qt6Core.dll (e.g. non-GUI build).
-			if (!string.IsNullOrEmpty(appDir))
-				candidateDirs.Add(appDir);
-			if (!string.IsNullOrEmpty(asmDir))
-				candidateDirs.Add(asmDir);
+			addUniqueDir(Environment.GetEnvironmentVariable("QTAC_PATH"));
+			addUniqueDir(Environment.GetEnvironmentVariable("ALPACA_ROOT"));
 
-			foreach (string dir in candidateDirs)
+			string programFiles = Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles);
+			if (!string.IsNullOrEmpty(programFiles))
 			{
-				if (string.IsNullOrEmpty(dir))
-					continue;
-				string dllPath = Path.Combine(dir, "TACDev.dll");
-				if (!File.Exists(dllPath))
+				addUniqueDir(Path.Combine(programFiles, "Qualcomm", "QTAC"));
+				addUniqueDir(Path.Combine(programFiles, "Qualcomm", "Alpaca"));
+			}
+
+			List<string> primaryDirs = new List<string>();
+			List<string> fallbackDirs = new List<string>();
+			foreach (string dir in searchRoots)
+			{
+				string tacDevPath = Path.Combine(dir, "TACDev.dll");
+				if (!File.Exists(tacDevPath))
 					continue;
 
-				SetDllDirectory(dir);
+				if (File.Exists(Path.Combine(dir, "Qt6Core.dll")))
+				{
+					primaryDirs.Add(dir);
+				}
+				else
+				{
+					string warnMsg = string.Format(
+						"TACDevInterop: Found '{0}' without companion 'Qt6Core.dll'; skipping for primary resolution and searching installed QTAC/Alpaca directories.",
+						tacDevPath);
+					Trace.TraceWarning(warnMsg);
+					Console.Error.WriteLine(warnMsg);
+					fallbackDirs.Add(dir);
+				}
+			}
+
+			List<string> orderedDirs = new List<string>(primaryDirs);
+			orderedDirs.AddRange(fallbackDirs);
+
+			int lastWin32Error = 0;
+			List<string> attemptedDlls = new List<string>();
+			foreach (string dir in orderedDirs)
+			{
+				string dllPath = Path.Combine(dir, "TACDev.dll");
+				attemptedDlls.Add(dllPath);
 				IntPtr handle = LoadLibraryEx(
 					dllPath,
 					IntPtr.Zero,
 					LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_DEFAULT_DIRS);
 				if (handle != IntPtr.Zero)
-					break;
+				{
+					SetDllDirectory(dir);
+					return;
+				}
+				lastWin32Error = Marshal.GetLastWin32Error();
+				string loadWarn = string.Format(
+					"TACDevInterop: Failed to load '{0}' (Win32 error 0x{1:X8} / {1}); trying next candidate directory.",
+					dllPath,
+					lastWin32Error);
+				Trace.TraceWarning(loadWarn);
+				Console.Error.WriteLine(loadWarn);
 			}
+
+			string errMsg = string.Format(
+				"TACDevInterop: Unable to preload TACDev.dll. Searched roots: [{0}]. Attempted DLLs: [{1}]. Last Win32 error: 0x{2:X8} ({2}).",
+				string.Join(", ", searchRoots.ToArray()),
+				attemptedDlls.Count > 0 ? string.Join(", ", attemptedDlls.ToArray()) : "none found",
+				lastWin32Error);
+			Trace.TraceError(errMsg);
+			Console.Error.WriteLine(errMsg);
 		}
 
 		public TACDevice(string portName, string description, string serialNumber)
