@@ -38,6 +38,8 @@
 */
 
 using System;
+using System.Collections.Generic;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 
@@ -57,6 +59,82 @@ namespace TACDevInterop
 
 	public class TACDevice
 	{
+		private const uint LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR = 0x00000100;
+		private const uint LOAD_LIBRARY_SEARCH_DEFAULT_DIRS = 0x00001000;
+
+		[DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+		private static extern bool SetDllDirectory(string lpPathName);
+
+		[DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+		private static extern IntPtr LoadLibraryEx(string lpFileName, IntPtr hReservedNull, uint dwFlags);
+
+		static TACDevice()
+		{
+			if (Environment.OSVersion.Platform != PlatformID.Win32NT)
+				return;
+
+			List<string> candidateDirs = new List<string>();
+			string appDir = AppDomain.CurrentDomain.BaseDirectory;
+			string asmLocation = typeof(TACDevice).Assembly.Location;
+			string asmDir = string.IsNullOrEmpty(asmLocation) ? null : Path.GetDirectoryName(asmLocation);
+
+			// Only prefer the application/assembly directory first if it has a complete Qt bundle alongside TACDev.dll.
+			if (!string.IsNullOrEmpty(appDir) &&
+				File.Exists(Path.Combine(appDir, "TACDev.dll")) &&
+				File.Exists(Path.Combine(appDir, "Qt6Core.dll")))
+			{
+				candidateDirs.Add(appDir);
+			}
+			if (!string.IsNullOrEmpty(asmDir) &&
+				!string.Equals(asmDir, appDir, StringComparison.OrdinalIgnoreCase) &&
+				File.Exists(Path.Combine(asmDir, "TACDev.dll")) &&
+				File.Exists(Path.Combine(asmDir, "Qt6Core.dll")))
+			{
+				candidateDirs.Add(asmDir);
+			}
+
+			// Standard installed product locations (matching TACDev.py).
+			candidateDirs.Add(@"C:\Program Files\Qualcomm\QTAC");
+			candidateDirs.Add(@"C:\Program Files\Qualcomm\Alpaca");
+
+			// Local development build locations walking up from BaseDirectory and CurrentDirectory.
+			string[] startDirs = new string[] { appDir, Environment.CurrentDirectory };
+			foreach (string start in startDirs)
+			{
+				if (string.IsNullOrEmpty(start))
+					continue;
+				DirectoryInfo cur = new DirectoryInfo(start);
+				for (int depth = 0; depth < 8 && cur != null; depth++, cur = cur.Parent)
+				{
+					candidateDirs.Add(Path.Combine(cur.FullName, @"__Builds\x64\Release\bin"));
+					candidateDirs.Add(Path.Combine(cur.FullName, @"__Builds\x64\Debug\bin"));
+				}
+			}
+
+			// Fallback to appDir / asmDir if TACDev.dll is present without Qt6Core.dll (e.g. non-GUI build).
+			if (!string.IsNullOrEmpty(appDir))
+				candidateDirs.Add(appDir);
+			if (!string.IsNullOrEmpty(asmDir))
+				candidateDirs.Add(asmDir);
+
+			foreach (string dir in candidateDirs)
+			{
+				if (string.IsNullOrEmpty(dir))
+					continue;
+				string dllPath = Path.Combine(dir, "TACDev.dll");
+				if (!File.Exists(dllPath))
+					continue;
+
+				SetDllDirectory(dir);
+				IntPtr handle = LoadLibraryEx(
+					dllPath,
+					IntPtr.Zero,
+					LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_DEFAULT_DIRS);
+				if (handle != IntPtr.Zero)
+					break;
+			}
+		}
+
 		public TACDevice(string portName, string description, string serialNumber)
 		{
 			_portName = portName;
