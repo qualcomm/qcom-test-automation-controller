@@ -526,7 +526,11 @@ void TACFrame::populateQuickSettingsButtons
 	const ButtonList& buttons,
 	const QString& tabName
 )
-{	QWidget* tabWidget{getTabWidget(tabName)};
+{
+	QWidget* tabWidget{getTabWidget(tabName)};
+	if (tabWidget == Q_NULLPTR)
+		return;
+
 	QGroupBox* groupBox{Q_NULLPTR};
 
 	for (const auto& button: buttons)
@@ -583,6 +587,9 @@ void TACFrame::populateVariables(const ScriptVariable &variable)
 {
 	// Variables will be available only under the General tab
 	QWidget* tabWidget{getTabWidget("General")};
+	if (tabWidget == Q_NULLPTR)
+		return;
+
 	QGroupBox* groupBox = tabWidget->findChild<QGroupBox*>(kVariablesGroupBoxName, Qt::FindDirectChildrenOnly);
 
 	if (groupBox != Q_NULLPTR)
