@@ -187,7 +187,7 @@ namespace TACDevInterop
 			}
 			catch (Exception ex)
 			{
-				Trace.TraceWarning("TACDevInterop: Exception during native library resolution: {0}", ex.Message);
+				Trace.TraceError("TACDevInterop: Exception during native library resolution: {0}", ex);
 			}
 		}
 
