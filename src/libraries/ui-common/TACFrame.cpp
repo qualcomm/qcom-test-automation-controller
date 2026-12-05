@@ -231,6 +231,9 @@ void TACFrame::setupUITabs()
 	Tabs tabs = _platformConfiguration->getTabs();
 	for (const auto& tab: tabs)
 	{
+		if (tab._visible == false)
+			continue;
+
 		QString tabName = tab._name.toLower();
 
 		if ((tabName == "general" || tabName == "device info") == false)
@@ -309,7 +312,7 @@ void TACFrame::setupUIVariables()
 
 void TACFrame::cleanupEmptyGroupBoxes()
 {
-	for (auto i: range(_ui->_tabs->count()))
+	for (int i = _ui->_tabs->count() - 1; i >= 0; --i)
 	{
 		QGroupBox* groupBox;
 
@@ -319,10 +322,14 @@ void TACFrame::cleanupEmptyGroupBoxes()
 			bool userTab = tabWidget->property("usertab").toBool();
 			if (userTab == true)
 			{
+				int totalControls{0};
+
 				groupBox = tabWidget->findChild<QGroupBox*>(kConnectionsGroupBoxName, Qt::FindDirectChildrenOnly);
 				if (groupBox != Q_NULLPTR)
 				{
-					int childCount = groupBox->findChildren<PinLED*>().count();
+					int childCount = groupBox->findChildren<PinLED*>().count() +
+									 groupBox->findChildren<CommandButton*>().count();
+					totalControls += childCount;
 					if (childCount == 0)
 					{
 						groupBox->setVisible(false);
@@ -332,7 +339,9 @@ void TACFrame::cleanupEmptyGroupBoxes()
 				groupBox = tabWidget->findChild<QGroupBox*>(kButtonsGroupBoxName, Qt::FindDirectChildrenOnly);
 				if (groupBox != Q_NULLPTR)
 				{
-					int childCount = groupBox->findChildren<PinLED*>().count();
+					int childCount = groupBox->findChildren<PinLED*>().count() +
+									 groupBox->findChildren<CommandButton*>().count();
+					totalControls += childCount;
 					if (childCount == 0)
 					{
 						groupBox->setVisible(false);
@@ -342,7 +351,9 @@ void TACFrame::cleanupEmptyGroupBoxes()
 				groupBox = tabWidget->findChild<QGroupBox*>(kSwitchesGroupBoxName, Qt::FindDirectChildrenOnly);
 				if (groupBox != Q_NULLPTR)
 				{
-					int childCount = groupBox->findChildren<PinLED*>().count();
+					int childCount = groupBox->findChildren<PinLED*>().count() +
+									 groupBox->findChildren<CommandButton*>().count();
+					totalControls += childCount;
 					if (childCount == 0)
 					{
 						groupBox->setVisible(false);
@@ -353,6 +364,7 @@ void TACFrame::cleanupEmptyGroupBoxes()
 				if (groupBox != Q_NULLPTR)
 				{
 					int childCount = groupBox->findChildren<CommandButton*>().count();
+					totalControls += childCount;
 					if (childCount == 0)
 					{
 						groupBox->setVisible(false);
@@ -362,10 +374,17 @@ void TACFrame::cleanupEmptyGroupBoxes()
 				if (groupBox != Q_NULLPTR)
 				{
 					int childCount = groupBox->findChildren<VariableInput*>().count();
+					totalControls += childCount;
 					if (childCount == 0)
 					{
 						groupBox->setVisible(false);
 					}
+				}
+
+				if (totalControls == 0 && tabWidget->property("tabkey").toString().isEmpty() == false)
+				{
+					_ui->_tabs->removeTab(i);
+					delete tabWidget;
 				}
 			}
 		}
@@ -507,7 +526,11 @@ void TACFrame::populateQuickSettingsButtons
 	const ButtonList& buttons,
 	const QString& tabName
 )
-{	QWidget* tabWidget{getTabWidget(tabName)};
+{
+	QWidget* tabWidget{getTabWidget(tabName)};
+	if (tabWidget == Q_NULLPTR)
+		return;
+
 	QGroupBox* groupBox{Q_NULLPTR};
 
 	for (const auto& button: buttons)
@@ -564,6 +587,9 @@ void TACFrame::populateVariables(const ScriptVariable &variable)
 {
 	// Variables will be available only under the General tab
 	QWidget* tabWidget{getTabWidget("General")};
+	if (tabWidget == Q_NULLPTR)
+		return;
+
 	QGroupBox* groupBox = tabWidget->findChild<QGroupBox*>(kVariablesGroupBoxName, Qt::FindDirectChildrenOnly);
 
 	if (groupBox != Q_NULLPTR)
