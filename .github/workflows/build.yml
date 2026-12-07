@@ -308,6 +308,8 @@ jobs:
   build-non-gui-linux:
     needs: fetch-ftdi-linux
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
@@ -315,7 +317,9 @@ jobs:
         config_root: ['/var/lib/qcom/data/QTAC/configurations']
 
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      with:
+        persist-credentials: false
 
     - name: Install dependencies
       run: |
@@ -323,7 +327,7 @@ jobs:
         sudo apt-get install -y ninja-build libudev-dev dpkg-dev patchelf
 
     - name: Restore FTDI archive on Linux
-      uses: actions/cache/restore@v5
+      uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
       with:
         path: third-party/libftd2xx-linux-x86_64-1.4.33.tgz
         key: ftdi-linux-1.4.33
@@ -365,7 +369,7 @@ jobs:
         bash non-gui/packaging/linux/package_QTAC_nogui.sh
 
     - name: Upload non-gui Linux artifact
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
       with:
         name: QTAC-${{ matrix.os }}-nogui
         path: non-gui/packaging/linux/build/*.deb
@@ -374,23 +378,27 @@ jobs:
   build-non-gui-windows:
     needs: fetch-ftdi-windows
     runs-on: windows-2022
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
         config_root: ['C:\ProgramData\Qualcomm\QTAC\configurations']
 
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      with:
+        persist-credentials: false
 
     - name: Restore FTDI archive on Windows
-      uses: actions/cache/restore@v5
+      uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
       with:
         path: third-party\CDM-v2.12.36.4-WHQL-Certified.zip
         key: ftdi-windows-2.12.36.4
 
     - name: Build non-gui
-      shell: cmd
-      run: build_nongui.bat
+      shell: pwsh
+      run: cmd /c build_nongui.bat
 
     - name: Run unit tests
       shell: pwsh
@@ -425,7 +433,7 @@ jobs:
             -Version $version
 
     - name: Upload non-gui Windows x64 artifact
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
       with:
         name: QTAC-windows-x64-nogui
         path: non-gui\__Builds\installer\QTAC-windows-x64-nogui.exe
@@ -434,23 +442,27 @@ jobs:
   build-non-gui-windows-arm64:
     needs: fetch-ftdi-windows-arm64
     runs-on: windows-11-arm
+    permissions:
+      contents: read
     strategy:
       fail-fast: false
       matrix:
         config_root: ['C:\ProgramData\Qualcomm\QTAC\configurations']
 
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      with:
+        persist-credentials: false
 
     - name: Restore FTDI archive for ARM64
-      uses: actions/cache/restore@v5
+      uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
       with:
         path: third-party\CDM-v2.12.36.20-for-ARM64-WHQL-Certified.zip
         key: ftdi-windows-arm64-2.12.36.20
 
     - name: Build non-gui
-      shell: cmd
-      run: build_nongui.bat
+      shell: pwsh
+      run: cmd /c build_nongui.bat
 
     - name: Run unit tests
       shell: pwsh
@@ -485,7 +497,7 @@ jobs:
             -Version $version
 
     - name: Upload non-gui Windows ARM64 artifact
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
       with:
         name: QTAC-windows-arm64-nogui
         path: non-gui\__Builds\installer\QTAC-windows-arm64-nogui.exe
