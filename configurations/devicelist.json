@@ -758,6 +758,19 @@
             "chip2BusSet": 0,
             "chip3BusSet": 0,
             "chip4BusSet": 0,
+            "configPath": "../../../../configurations/TAC_FTDI_75.tcnf",
+            "debugBoardType": 3,
+            "description": "SDX85 LBR",
+            "name": "SDX85 LBR",
+            "platform_id": 75,
+            "revision": 10,
+            "usb_descriptor": "ALPACA-LITE SDX85 LBR"
+        },
+        {
+            "chip1BusSet": 12,
+            "chip2BusSet": 0,
+            "chip3BusSet": 0,
+            "chip4BusSet": 0,
             "configPath": "../../../../configurations/TAC_FTDI_77.tcnf",
             "debugBoardType": 3,
             "description": "ALPACA-LITE KARNALI QCB DT",
@@ -926,5 +939,5 @@
             "usb_descriptor": "ALPACA-LITE FOR AR"
         }
     ],
-    "modification_date": "Tue Dec 1 21:04:31 2026"
+    "modification_date": "Mon Dec 7 20:20:05 2026"
 }
