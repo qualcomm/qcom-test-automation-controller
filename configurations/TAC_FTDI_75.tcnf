@@ -78,7 +78,6 @@
     "fileVersion": 10,
     "modification_date": "Wed Jan 14 16:50:30 2026",
     "name": "SDX85 LBR",
-    "pineVersion": 1,
     "pins": [
         {
             "bus": "A",
