@@ -3,6 +3,7 @@
 # Don't modify this file or copy it's contents to directories.
 # If you do, you run the risk of missing out on bug fixes and product updates.
 import logging
+import os
 import platform
 import struct
 import time
@@ -47,6 +48,10 @@ _LIBS = {
     ("linux",  "x86_64"): Path("__Builds/Linux/Release/lib/libTACDev.so"),
 }
 
+_THIS_FILE_PARENTS = Path(__file__).resolve().parents
+_DEV_ROOTS = [_THIS_FILE_PARENTS[3]] if len(_THIS_FILE_PARENTS) > 3 else []
+_DEV_ROOTS.append(Path.cwd())
+
 
 def _find_lib() -> Path:
     os_key  = "win32" if platform.system() == "Windows" else "linux"
@@ -77,14 +82,14 @@ def _find_lib() -> Path:
         if lib.exists():
             return lib.resolve()
 
-    # 2) Local development build, walking up from the current directory
-    candidate = Path.cwd()
-    for _ in range(8):
-        lib = candidate / rel
+    # 2) Local development build
+    for devRoot in _DEV_ROOTS:
+        lib = devRoot / rel
+        searched.append(lib)
         if lib.exists():
-            return lib.resolve()
-        candidate = candidate.parent
-    searched.append(Path.cwd().resolve() / rel)
+            lib = lib.resolve()
+            os.chdir(lib.parent)
+            return lib
 
     logger.error(
         "TACDev library not found.\n"
