@@ -10,7 +10,7 @@
       ],
       "expected_exit": 0,
       "exit_code": 0,
-      "stdout": "taccl 0.3.0 (Sections 1-9 - Device Discovery, Info, State Controls, Boot, Commands, Script Variables, Utility)\nQTAC: 5.5.2\nTAC:  7.0.1",
+      "stdout": "taccl 0.3.0 (Sections 1-9 - Device Discovery, Info, State Controls, Boot, Commands, Script Variables, Utility)\nQTAC: 7.0.0\nTAC:  7.0.1",
       "stderr": "",
       "elapsed_ms": 282.0
     },
@@ -1046,7 +1046,7 @@
       ],
       "expected_exit": 0,
       "exit_code": 0,
-      "stdout": "QTAC: 5.5.2\nTAC:  7.0.1",
+      "stdout": "QTAC: 7.0.0\nTAC:  7.0.1",
       "stderr": "",
       "elapsed_ms": 109.0
     },
@@ -1058,7 +1058,7 @@
       ],
       "expected_exit": 0,
       "exit_code": 0,
-      "stdout": "{\"qtac\":\"5.5.2\",\"tac\":\"7.0.1\"}",
+      "stdout": "{\"qtac\":\"7.0.0\",\"tac\":\"7.0.1\"}",
       "stderr": "",
       "elapsed_ms": 110.0
     },
