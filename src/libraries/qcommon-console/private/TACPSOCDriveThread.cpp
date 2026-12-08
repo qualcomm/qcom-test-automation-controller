@@ -348,7 +348,7 @@ void TACPSOCDriveThread::handleError
 		_lastErrorMessage = "Unknown Error.";
 		break;
 	case QSerialPort::TimeoutError:
-		_lastErrorMessage = "Timeout Error.";
+		// ignore timeout errors
 		return;
 	case QSerialPort::NotOpenError:
 		_lastErrorMessage = "Not Open Error.";
