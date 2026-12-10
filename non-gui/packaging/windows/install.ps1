@@ -112,10 +112,7 @@ Write-Host "  Shared data   : $DataRoot"
 # 1. Application binaries (TACDev.dll, taccl.exe, FTDICheck.exe, update-device-list.exe, ftd2xx.dll)
 Copy-Tree (Join-Path $src 'app') $InstallRoot
 
-# 2. Import library
-Copy-Tree (Join-Path $src 'lib') (Join-Path $InstallRoot 'lib')
-
-# 3. Shared, machine-wide data
+# 2. Shared, machine-wide data
 Copy-Tree (Join-Path $src 'configurations') (Join-Path $DataRoot 'configurations')
 Copy-Tree (Join-Path $src 'FTDI')           (Join-Path $DataRoot 'FTDI')
 

@@ -6,7 +6,6 @@ param(
     [string] $SourceRoot,        # repo root        (defaults to 3 levels above this script)
     [string] $NonGuiRoot,        # non-gui/ dir     (defaults to 2 levels above this script)
     [string] $BinDir,            # built bin dir    (defaults to non-gui/__Builds/{arch}/Release/bin)
-    [string] $LibDir,            # built lib dir    (defaults to non-gui/__Builds/{arch}/Release/lib)
     [string] $SevenZipDir,
     [string] $OutDir,            # installer output (defaults to non-gui/__Builds/installer)
     [string] $Version,
@@ -25,7 +24,6 @@ if (-not $OutDir)     { $OutDir     = Join-Path $NonGuiRoot '__Builds\installer'
 
 $winTarget   = if ($Arch -eq 'arm64') { 'ARM64' } else { 'x64' }
 if (-not $BinDir) { $BinDir = Join-Path $NonGuiRoot "__Builds\$winTarget\Release\bin" }
-if (-not $LibDir) { $LibDir = Join-Path $NonGuiRoot "__Builds\$winTarget\Release\lib" }
 $ftdiZipGlob = if ($Arch -eq 'arm64') { 'CDM-*ARM64*.zip' } else { 'CDM-v2*WHQL-Certified.zip' }
 $ftdiDest    = if ($Arch -eq 'arm64') { 'FTDI\arm' } else { 'FTDI\x64' }
 
@@ -99,14 +97,12 @@ $pkg  = Join-Path $OutDir "pkg-$Arch-nogui"
 $data = Join-Path $pkg '_data'
 Remove-Item $pkg -Recurse -Force -ErrorAction SilentlyContinue
 New-Item -ItemType Directory -Force -Path (Join-Path $data 'app') | Out-Null
-New-Item -ItemType Directory -Force -Path (Join-Path $data 'lib') | Out-Null
 
 if ($MockPayload) {
-    Set-Content (Join-Path $data 'app\TACDev.dll')           'placeholder'
-    Set-Content (Join-Path $data 'app\taccl.exe')            'placeholder'
-    Set-Content (Join-Path $data 'app\FTDICheck.exe')        'placeholder'
+    Set-Content (Join-Path $data 'app\TACDev.dll')             'placeholder'
+    Set-Content (Join-Path $data 'app\taccl.exe')              'placeholder'
+    Set-Content (Join-Path $data 'app\FTDICheck.exe')          'placeholder'
     Set-Content (Join-Path $data 'app\update-device-list.exe') 'placeholder'
-    Set-Content (Join-Path $data 'lib\TACDev.lib')           'placeholder'
 } else {
     if (-not (Test-Path $BinDir)) {
         throw "Build output not found: $BinDir. Run build_nongui.bat first."
@@ -114,11 +110,6 @@ if ($MockPayload) {
     Get-ChildItem (Join-Path $BinDir '*') |
         Where-Object { $_.Name -notlike 'test_*' } |
         Copy-Item -Destination (Join-Path $data 'app') -Recurse -Force
-    if (Test-Path (Join-Path $LibDir 'TACDev.lib')) {
-        Copy-Item (Join-Path $LibDir 'TACDev.lib') (Join-Path $data 'lib') -Force
-    } else {
-        Write-Warning "TACDev.lib not found at $LibDir\TACDev.lib; import library will be absent."
-    }
 }
 
 Copy-Item (Join-Path $SourceRoot 'configurations') (Join-Path $data 'configurations') -Recurse -Force
