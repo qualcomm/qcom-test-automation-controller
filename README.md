@@ -242,7 +242,7 @@ Execute `build.sh` to generate executables:
 | `--no-gui` | Build only headless libraries (`QCommonConsole`, `TACDev`) without Qt GUI modules or applications; omits Qt Multimedia, Widgets, `qcommon`, `ui-common`, and all GUI apps |
 | `--debug` | Also build a Debug configuration (Release is always built). |
 | `--install` | Install binaries, libraries, headers, and configs to `CMAKE_INSTALL_PREFIX` (default: `/usr/local`); invokes `sudo cmake --install` |
-| `--deploy` | Bundle the Qt runtime for distribution: copies Qt libraries, plugins, and ICU/FFmpeg into `__Builds/<platform>/Release` on Linux, and runs `macdeployqt` on macOS. Slow; omit it to run against the system Qt. |
+| `--deploy` | Bundle the Qt runtime for distribution. On Linux, copies Qt libraries, plugins, and ICU/FFmpeg into `__Builds/Linux-<distro>/Release`; this requires a relocatable Qt (Qt Online Installer or aqtinstall), since a distribution Qt keeps its libraries in the shared system library directory and cannot be bundled. On macOS, `macdeployqt` runs from the CMake install script, so combine it with `--install`. Slow; omit it to run against the system Qt. |
 
 **No-GUI build** — omits Qt Multimedia, Qt Widgets, `qcommon`, `ui-common`, and all GUI
 applications. Only `QCommonConsole` and `TACDev` are compiled:
@@ -404,7 +404,8 @@ sudo cmake --install build/macOS/Release --prefix /opt/qtac
 | `$PREFIX/share/qtac/configurations/` | Device configuration files |
 
 App bundles embed an RPATH pointing to the Qt frameworks directory used at build time.
-Pass `--deploy` to run `macdeployqt` and make bundles fully self-contained for distribution.
+Pass `--deploy --install` to run `macdeployqt` from the install step and make the installed
+bundles fully self-contained for distribution.
 
 ## Repository Structure
 

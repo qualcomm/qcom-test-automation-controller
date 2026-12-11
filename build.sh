@@ -179,12 +179,64 @@ if [ "$DEPLOY" -ne 1 ]; then
     exit 0
 fi
 
+###############################################################################
+# macOS deploys through CMake, not through this section
+#
+# The qtac_deploy_app macro registers a macdeployqt script via install(SCRIPT),
+# so bundling happens during installation. Everything below is Linux-specific
+# (ldd, .so, find -executable) and would misbehave on macOS.
+###############################################################################
+
+if [ "$(uname)" = "Darwin" ]; then
+    if [ "$INSTALL" -eq 1 ]; then
+        echo ""
+        echo "macOS: Qt frameworks were bundled by macdeployqt during the install step."
+        echo "Check __Builds directory"
+        exit 0
+    fi
+    echo ""
+    echo "ERROR: --deploy takes effect during installation on macOS."
+    echo "       macdeployqt runs from the CMake install script, so the app"
+    echo "       bundles in __Builds are not self-contained without it."
+    echo "       Re-run as: ./build.sh --deploy --install"
+    exit 1
+fi
+
 echo ""
 echo "=========================================================="
 echo "Deploying Qt Runtime"
 echo "=========================================================="
 
-QT_ROOT="$(dirname "$QTBIN")"
+# Ask Qt where its libraries and plugins actually live rather than assuming the
+# Qt Online Installer layout (<prefix>/lib, <prefix>/plugins). A distribution
+# Qt reports a multiarch libdir such as /usr/lib/x86_64-linux-gnu and keeps
+# plugins under <libdir>/qt6/plugins.
+QMAKE="$QTBIN/qmake6"
+[ -x "$QMAKE" ] || QMAKE="$QTBIN/qmake"
+
+QT_LIB_DIR="$("$QMAKE" -query QT_INSTALL_LIBS)"
+QT_PLUGIN_SRC_DIR="$("$QMAKE" -query QT_INSTALL_PLUGINS)"
+
+# Bundling a distribution Qt is not possible: its libdir is the system libdir,
+# so following dependencies would copy glibc, libstdc++ and the rest of the
+# system into the build tree. Such a build already has Qt available system-wide
+# and needs no bundling; distribution packaging should depend on the Qt packages
+# instead.
+case "$QT_LIB_DIR" in
+    /lib|/lib64|/usr/lib|/usr/lib64|/usr/lib/*-linux-gnu|/usr/local/lib|/usr/local/lib64)
+        echo ""
+        echo "ERROR: --deploy cannot bundle a distribution Qt."
+        echo "       Qt reports its libraries in a shared system directory:"
+        echo "         $QT_LIB_DIR"
+        echo "       Copying dependencies from there would pull the system C and"
+        echo "       C++ libraries into the build tree."
+        echo ""
+        echo "       Build without --deploy to run against the system Qt, or point"
+        echo "       QTBIN at a relocatable Qt (Qt Online Installer or aqtinstall)"
+        echo "       to produce a self-contained tree for distribution."
+        exit 1
+        ;;
+esac
 
 DEPLOY_BIN_DIR="__Builds/${BUILD_OUTPUT_DIR}/Release/bin"
 DEPLOY_LIB_DIR="__Builds/${BUILD_OUTPUT_DIR}/Release/lib"
@@ -202,7 +254,7 @@ copy_qt_dependency()
     [ -e "$dep" ] || return
 
     case "$dep" in
-        "$QT_ROOT"/*)
+        "$QT_LIB_DIR"/*)
             ;;
         *)
             return
@@ -233,7 +285,7 @@ copy_qt_dependency()
     base_lib="$(basename "$real_dep")"
     base_lib="${base_lib%%.so*}"
 
-    find "$QT_ROOT/lib" \
+    find "$QT_LIB_DIR" \
         -maxdepth 1 \
         -name "${base_lib}.so*" \
         -exec cp -a {} "$DEPLOY_LIB_DIR/" \; \
@@ -284,14 +336,14 @@ for plugin_dir in \
     platformthemes \
     xcbglintegrations
 do
-    if [ -d "$QT_ROOT/plugins/$plugin_dir" ]; then
+    if [ -d "$QT_PLUGIN_SRC_DIR/$plugin_dir" ]; then
 
         mkdir -p "$DEPLOY_PLUGIN_DIR/$plugin_dir"
 
         echo "Copying plugin directory: $plugin_dir"
 
         cp -a \
-            "$QT_ROOT/plugins/$plugin_dir/." \
+            "$QT_PLUGIN_SRC_DIR/$plugin_dir/." \
             "$DEPLOY_PLUGIN_DIR/$plugin_dir/"
     fi
 done
@@ -322,7 +374,7 @@ done
 echo ""
 echo "Checking for Qt XCB support libraries..."
 
-find "$QT_ROOT/lib" \
+find "$QT_LIB_DIR" \
      -maxdepth 1 \
      -name "libQt6XcbQpa.so*" \
      -exec cp -a {} "$DEPLOY_LIB_DIR/" \;
@@ -336,7 +388,7 @@ echo "Qt XCB support libraries copied."
 echo ""
 echo "Copying Qt runtime libraries..."
 
-find "$QT_ROOT/lib" \
+find "$QT_LIB_DIR" \
     -maxdepth 1 \
     -name "libQt6*.so*" \
     -exec cp -a {} "$DEPLOY_LIB_DIR/" \;
@@ -348,7 +400,7 @@ echo "Qt runtime libraries copied."
 # The ldd plugin scan above cannot resolve them (they show as "not found" relative
 # to the deploy dir), so copy them explicitly; mirrors the Windows av*/sw* DLLs.
 for ff_lib in libavcodec.so libavformat.so libavutil.so libswresample.so libswscale.so; do
-    find "$QT_ROOT/lib" -maxdepth 1 -name "${ff_lib}*" -exec cp -a {} "$DEPLOY_LIB_DIR/" \; 2>/dev/null || true
+    find "$QT_LIB_DIR" -maxdepth 1 -name "${ff_lib}*" -exec cp -a {} "$DEPLOY_LIB_DIR/" \; 2>/dev/null || true
 done
 
 ###############################################################################
@@ -363,7 +415,7 @@ for icu_lib in \
     libicuuc.so \
     libicudata.so
 do
-    find "$QT_ROOT/lib" -name "${icu_lib}*" 2>/dev/null | while read -r f
+    find "$QT_LIB_DIR" -name "${icu_lib}*" 2>/dev/null | while read -r f
     do
         cp -a "$f" "$DEPLOY_LIB_DIR/" \
             2>/dev/null || true
