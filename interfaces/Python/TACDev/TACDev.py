@@ -42,10 +42,35 @@ _LIB_NAMES = {
     "linux": "libTACDev.so",
 }
 
+def _distro_id() -> str:
+    """ID= from /etc/os-release, or "" when it cannot be read."""
+    try:
+        with open("/etc/os-release", encoding="utf-8") as f:
+            for line in f:
+                key, _, value = line.partition("=")
+                if key == "ID":
+                    return value.strip().strip('"\'')
+    except OSError:
+        pass
+    return ""
+
+
+# Relative paths of a local development build, tried in order. The Linux build
+# tree is qualified by distro ID (see the Common.cmake files) so that builds for
+# different distributions can coexist, which means the directory name depends on
+# where the build ran. The unqualified path is kept as a fallback for trees
+# configured by calling cmake directly without -DLINUX_DISTRO.
+_LINUX_DEV_LIBS = []
+if _distro_id():
+    _LINUX_DEV_LIBS.append(
+        Path(f"__Builds/Linux-{_distro_id()}/Release/lib/libTACDev.so")
+    )
+_LINUX_DEV_LIBS.append(Path("__Builds/Linux/Release/lib/libTACDev.so"))
+
 _LIBS = {
-    ("win32",  "AMD64"): Path("__Builds/x64/Release/bin/TACDev.dll"),
-    ("win32",  "ARM64"): Path("__Builds/ARM64/Release/bin/TACDev.dll"),
-    ("linux",  "x86_64"): Path("__Builds/Linux/Release/lib/libTACDev.so"),
+    ("win32",  "AMD64"): [Path("__Builds/x64/Release/bin/TACDev.dll")],
+    ("win32",  "ARM64"): [Path("__Builds/ARM64/Release/bin/TACDev.dll")],
+    ("linux",  "x86_64"): _LINUX_DEV_LIBS,
 }
 
 _THIS_FILE_PARENTS = Path(__file__).resolve().parents
@@ -57,8 +82,8 @@ def _find_lib() -> Path:
     os_key  = "win32" if platform.system() == "Windows" else "linux"
     machine = platform.machine()
 
-    rel = _LIBS.get((os_key, machine))
-    if rel is None:
+    rels = _LIBS.get((os_key, machine))
+    if rels is None:
         logger.error(
             f"Unsupported platform: {platform.system()} {machine}.\n"
             "  QTAC supports Windows x64, Windows ARM64, and Linux x86_64."
@@ -84,12 +109,13 @@ def _find_lib() -> Path:
 
     # 2) Local development build
     for devRoot in _DEV_ROOTS:
-        lib = devRoot / rel
-        searched.append(lib)
-        if lib.exists():
-            lib = lib.resolve()
-            os.chdir(lib.parent)
-            return lib
+        for rel in rels:
+            lib = devRoot / rel
+            searched.append(lib)
+            if lib.exists():
+                lib = lib.resolve()
+                os.chdir(lib.parent)
+                return lib
 
     logger.error(
         "TACDev library not found.\n"

@@ -26,7 +26,27 @@ OPTION_ZIP="${1:-}"
 BASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Source directories
-SRC_DIR="$(realpath "$BASE_DIR/../../__Builds/Linux/Release")"
+#
+# The Linux build tree is qualified by distro ID (see the Common.cmake files),
+# so the directory name depends on the distribution the build ran on. Resolve
+# it here, honouring an explicit SRC_DIR and falling back to the unqualified
+# path for trees configured by calling cmake without -DLINUX_DISTRO.
+if [ -z "${SRC_DIR:-}" ]; then
+    DISTRO_ID="$(. /etc/os-release 2>/dev/null && echo "${ID:-}")" || DISTRO_ID=""
+    for candidate in ${DISTRO_ID:+"Linux-${DISTRO_ID}"} "Linux"; do
+        if [ -d "$BASE_DIR/../../__Builds/$candidate/Release" ]; then
+            SRC_DIR="$(realpath "$BASE_DIR/../../__Builds/$candidate/Release")"
+            break
+        fi
+    done
+fi
+
+if [ -z "${SRC_DIR:-}" ]; then
+    echo "ERROR: No Release build found under __Builds/." >&2
+    echo "       Looked for ${DISTRO_ID:+Linux-${DISTRO_ID} and }Linux." >&2
+    echo "       Run ./build.sh --deploy first, or set SRC_DIR explicitly." >&2
+    exit 1
+fi
 CONFIG_SRC_DIR="$(realpath "$BASE_DIR/../../configurations")"
 DOCS_SRC_DIR="$(realpath "$BASE_DIR/../../docs")"
 EXAMPLES_SRC_DIR="$(realpath "$BASE_DIR/../../examples")"

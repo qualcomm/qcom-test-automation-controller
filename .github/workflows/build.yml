@@ -128,7 +128,9 @@ jobs:
         sudo mkdir -p "$configRoot"
         sudo chown "$(id -u):$(id -g)" "$configRoot"
         cp configurations/*.tcnf "$configRoot/"
-        "__Builds/Linux/Release/bin/UpdateDeviceList" "dir=$configRoot"
+        # The build tree is qualified by distro ID; see the Common.cmake files.
+        buildDir="__Builds/Linux-$(. /etc/os-release && echo "$ID")"
+        "$buildDir/Release/bin/UpdateDeviceList" "dir=$configRoot"
         cp "$configRoot/devicelist.json" "configurations/devicelist.json"
 
     - name: Install patchelf
