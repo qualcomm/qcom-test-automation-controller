@@ -120,7 +120,10 @@ jobs:
         key: ftdi-linux-1.4.33
         
     - name: Build
-      run: ./build.sh
+      # --deploy bundles the Qt runtime into the build tree. The .deb ships a
+      # self-contained Qt, and package_QTAC.sh requires the plugins directory
+      # that only the deploy step produces.
+      run: ./build.sh --deploy
 
     - name: Generate devicelist.json
       run: |
