@@ -44,17 +44,24 @@ fi
 if [ ! -d "$QTBIN" ]; then
     echo ""
     echo "ERROR: QTBIN directory does not exist: $QTBIN"
-    echo "       Install Qt 6.9+ via the Qt Online Installer (https://www.qt.io/download-qt-installer-oss)"
-    echo "       and include the GCC 64-bit component, then update QTBIN."
+    echo "       Install Qt 6.8+ from your distribution's packages, Homebrew, or the"
+    echo "       Qt Online Installer (https://www.qt.io/download-qt-installer-oss),"
+    echo "       then update QTBIN."
     exit 1
 fi
 
-if ! echo "$QTBIN" | grep -q "gcc_64"; then
+# Identify a Qt bin directory by the tools it contains rather than by its path.
+# A distro Qt (/usr/lib/qt6/bin), a Homebrew Qt, and a Qt Online Installer
+# prefix (gcc_64/bin, macos/bin) are all valid and none share a path pattern.
+if [ ! -x "$QTBIN/qmake6" ] && [ ! -x "$QTBIN/qmake" ]; then
     echo ""
-    echo "ERROR: QTBIN does not point to a GCC 64-bit Qt installation."
+    echo "ERROR: QTBIN does not look like a Qt bin directory (no qmake6 or qmake)."
     echo "       QTBIN is currently: $QTBIN"
-    echo "       A Linux build requires the Qt GCC 64-bit component. QTBIN must contain 'gcc_64', e.g.:"
-    echo "         export QTBIN=/path/to/Qt/<version>/gcc_64/bin"
+    echo "       Point it at the bin/ directory of a Qt 6.8+ installation, e.g.:"
+    echo "         export QTBIN=/usr/lib/qt6/bin                  # distribution Qt"
+    echo "         export QTBIN=\$(brew --prefix qt)/bin           # Homebrew, macOS"
+    echo "         export QTBIN=~/Qt/<version>/gcc_64/bin         # Qt installer, Linux"
+    echo "         export QTBIN=~/Qt/<version>/macos/bin          # Qt installer, macOS"
     exit 1
 fi
 

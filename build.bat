@@ -68,7 +68,7 @@ if not exist "%QTBIN%" (
     echo.
     echo ERROR: QTBIN directory does not exist: %QTBIN%
     echo        Qt does not appear to be installed at this path.
-    echo        Install Qt 6.9+ via the Qt Online Installer ^(https://www.qt.io/download-qt-installer-oss^)
+    echo        Install Qt 6.8+ via the Qt Online Installer ^(https://www.qt.io/download-qt-installer-oss^)
     echo        and include the MSVC 2022 %ARCH% component, then update QTBIN.
     exit /b 1
 )
