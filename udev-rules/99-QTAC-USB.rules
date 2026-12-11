@@ -6,8 +6,8 @@
 ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6011", MODE:="666", PROGRAM="/bin/sh -c 'echo -n $id:1.2 > /sys/bus/usb/drivers/ftdi_sio/unbind'"
 ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6011", MODE:="666", PROGRAM="/bin/sh -c 'echo -n $id:1.3 > /sys/bus/usb/drivers/ftdi_sio/unbind'"
 
-ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6010", MODE:="666", PROGRAM="/bin/sh -c 'echo -n $id:1.2 > /sys/bus/usb/drivers/ftdi_sio/unbind'"
-ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6010", MODE:="666", PROGRAM="/bin/sh -c 'echo -n $id:1.3 > /sys/bus/usb/drivers/ftdi_sio/unbind'"
+# FT2232H
+ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6010", MODE:="666", PROGRAM="/bin/sh -c 'echo -n $id:1.1 > /sys/bus/usb/drivers/ftdi_sio/unbind'"
 
 # Rules for the Arduino BugHopper boards
 ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6015" ATTRS{product}=="*[Bb]ug[Hh]opper", MODE:="666", PROGRAM="/bin/sh -c 'echo -n $id:1.0 > /sys/bus/usb/drivers/ftdi_sio/unbind'"
@@ -15,8 +15,13 @@ ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6015" ATTRS{product}=="*[Bb]ug[Hh]op
 # Rule for the Arduino BugHopper V2 board (HID over hidraw)
 SUBSYSTEM=="hidraw", ATTRS{idVendor}=="2341", ATTRS{idProduct}=="b001", MODE:="666"
 
-# Following rules provide access to use the USB endpoint of the debug boards.
-# Matched on vendor/product so that unrelated USB devices are left with their
-# default kernel permissions.
-ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="0403", ATTR{idProduct}=="6010|6011|6015", MODE="0660", GROUP="dialout"
-ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="05c6", ATTR{idProduct}=="9302", MODE="0660", GROUP="dialout"
+# Following rules provide access to the USB endpoint of TAC debug boards 
+# PSOC
+SUBSYSTEMS=="usb", ACTION=="add", ATTRS{idVendor}=="05c6", ATTRS{idProduct}=="9302", MODE="0666", GROUP="dialout"
+SUBSYSTEMS=="usb", ACTION=="add", ATTRS{idVendor}=="16c0", ATTRS{idProduct}=="0483", MODE="0666", GROUP="dialout"
+
+# PIC32CX Automotive
+SUBSYSTEMS=="usb", ACTION=="add", ATTRS{idVendor}=="04d8", ATTRS{idProduct}=="000a", MODE="0666", GROUP="dialout"
+
+# STM32
+SUBSYSTEMS=="usb", ACTION=="add", ATTRS{idVendor}=="2341", ATTRS{idProduct}=="b001", MODE="0666", GROUP="dialout"
