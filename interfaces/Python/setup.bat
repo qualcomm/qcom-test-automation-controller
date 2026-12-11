@@ -22,4 +22,18 @@ python -c "import setuptools" 2>NUL || python -m pip install --user setuptools
 @REM Store/WindowsApps Python installs are read-only for their own
 @REM site-packages (even when running elevated), so a plain
 @REM "python setup.py install" fails with "Access is denied" there.
+
+@REM If the installed product provides TACDev.dll
+set "TACDEV_PRODUCT_DLL="
+if exist "C:\Program Files\Qualcomm\Alpaca\TACDev.dll" set "TACDEV_PRODUCT_DLL=C:\Program Files\Qualcomm\Alpaca\TACDev.dll"
+if not defined TACDEV_PRODUCT_DLL if exist "C:\Program Files\Qualcomm\QTAC\TACDev.dll" set "TACDEV_PRODUCT_DLL=C:\Program Files\Qualcomm\QTAC\TACDev.dll"
+if defined TACDEV_PRODUCT_DLL goto installed_product
+echo TACDev.dll not found in "C:\Program Files\Qualcomm\Alpaca" or "C:\Program Files\Qualcomm\QTAC": installing TACDev in editable mode for the local build.
+python -m pip install --user -e "%~dp0."
+goto :eof
+
+:installed_product
+echo Found "%TACDEV_PRODUCT_DLL%": installing TACDev into site-packages.
+pushd "%~dp0"
 python setup.py install --user
+popd
