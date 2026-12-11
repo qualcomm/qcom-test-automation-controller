@@ -5,6 +5,33 @@
 
 set -e
 
+PRISTINE=1
+BUILD_UI=ON
+BUILD_DEBUG=0
+INSTALL=0
+DEPLOY=0
+
+for arg in "$@"; do
+    case "$arg" in
+        --pristine)    PRISTINE=1 ;;
+        --incremental) PRISTINE=0 ;;
+        --no-gui)      BUILD_UI=OFF ;;
+        --debug)       BUILD_DEBUG=1 ;;
+        --install)     INSTALL=1 ;;
+        --deploy)      DEPLOY=1 ;;
+        *)
+            echo "Usage: $0 [--pristine|--incremental] [--no-gui] [--debug] [--install] [--deploy]"
+            echo "  --pristine     Delete build/, __Builds/, and cached downloads (default)"
+            echo "  --incremental  Reuse existing build tree and downloaded libraries"
+            echo "  --no-gui       Build just low-level libraries without the UI application"
+            echo "  --debug        Also build Debug configuration (Release is always built)"
+            echo "  --install      Install libraries, headers, applications, and configs"
+            echo "                 (installs to CMAKE_INSTALL_PREFIX, default: /usr/local)"
+            echo "  --deploy       Bundle Qt dependencies into each app (slow; for distribution)"
+            exit 1 ;;
+    esac
+done
+
 if [ -z "$QTBIN" ]; then
     echo ""
     echo "ERROR: QTBIN is not set."
@@ -17,17 +44,24 @@ fi
 if [ ! -d "$QTBIN" ]; then
     echo ""
     echo "ERROR: QTBIN directory does not exist: $QTBIN"
-    echo "       Install Qt 6.9+ via the Qt Online Installer (https://www.qt.io/download-qt-installer-oss)"
-    echo "       and include the GCC 64-bit component, then update QTBIN."
+    echo "       Install Qt 6.8+ from your distribution's packages, Homebrew, or the"
+    echo "       Qt Online Installer (https://www.qt.io/download-qt-installer-oss),"
+    echo "       then update QTBIN."
     exit 1
 fi
 
-if ! echo "$QTBIN" | grep -q "gcc_64"; then
+# Identify a Qt bin directory by the tools it contains rather than by its path.
+# A distro Qt (/usr/lib/qt6/bin), a Homebrew Qt, and a Qt Online Installer
+# prefix (gcc_64/bin, macos/bin) are all valid and none share a path pattern.
+if [ ! -x "$QTBIN/qmake6" ] && [ ! -x "$QTBIN/qmake" ]; then
     echo ""
-    echo "ERROR: QTBIN does not point to a GCC 64-bit Qt installation."
+    echo "ERROR: QTBIN does not look like a Qt bin directory (no qmake6 or qmake)."
     echo "       QTBIN is currently: $QTBIN"
-    echo "       A Linux build requires the Qt GCC 64-bit component. QTBIN must contain 'gcc_64', e.g.:"
-    echo "         export QTBIN=/path/to/Qt/<version>/gcc_64/bin"
+    echo "       Point it at the bin/ directory of a Qt 6.8+ installation, e.g.:"
+    echo "         export QTBIN=/usr/lib/qt6/bin                  # distribution Qt"
+    echo "         export QTBIN=\$(brew --prefix qt)/bin           # Homebrew, macOS"
+    echo "         export QTBIN=~/Qt/<version>/gcc_64/bin         # Qt installer, Linux"
+    echo "         export QTBIN=~/Qt/<version>/macos/bin          # Qt installer, macOS"
     exit 1
 fi
 
@@ -43,37 +77,107 @@ fi
 export PATH="$QTBIN:$PATH"
 
 ###############################################################################
+# Platform / distro detection
+#
+# Qualifying the build and output trees by distro ID keeps side-by-side
+# container builds (and a macOS build on the same checkout) from colliding.
+# BUILD_OUTPUT_DIR must track the CONFIGURATION set in the Common.cmake files.
+###############################################################################
+
+case "$(uname)" in
+    Linux)
+        DISTRO=$(. /etc/os-release && echo "$ID")
+        CMAKE_DISTRO_FLAG="-DLINUX_DISTRO=${DISTRO}"
+        BUILD_OUTPUT_DIR="Linux-${DISTRO}"
+        NPROC=$(nproc)
+        ;;
+    Darwin)
+        DISTRO="macOS"
+        CMAKE_DISTRO_FLAG=""
+        BUILD_OUTPUT_DIR="macOS"
+        NPROC=$(sysctl -n hw.logicalcpu)
+        ;;
+    *)
+        echo "Unsupported platform: $(uname)"
+        exit 1
+        ;;
+esac
+
+###############################################################################
 # Clean start
 ###############################################################################
 
-rm -rf build __Builds
+if [ "$PRISTINE" -eq 1 ]; then
+    rm -rf build/${DISTRO} __Builds/${BUILD_OUTPUT_DIR}
+    rm -f third-party/*.tgz third-party/*.zip
+fi
 
 ###############################################################################
-# Debug Build
+# Debug Build (opt-in via --debug; Release is always built)
 ###############################################################################
 
-cmake -S . -B build/Debug \
-    -DCMAKE_PREFIX_PATH="$(dirname "$QTBIN")" \
-    -DCMAKE_COLOR_DIAGNOSTICS=ON \
-    -DCMAKE_GENERATOR=Ninja \
-    -DCMAKE_BUILD_TYPE=Debug \
-    -DCMAKE_CXX_FLAGS_INIT=-DQT_QML_DEBUG
-cmake --build build/Debug
+if [ "$BUILD_DEBUG" -eq 1 ]; then
+    cmake -S . -B "build/${DISTRO}/Debug" \
+        -DCMAKE_PREFIX_PATH="$(dirname "$QTBIN")" \
+        -DCMAKE_COLOR_DIAGNOSTICS=ON \
+        -DCMAKE_GENERATOR=Ninja \
+        -DCMAKE_BUILD_TYPE=Debug \
+        -DCMAKE_CXX_FLAGS_INIT=-DQT_QML_DEBUG \
+        -DBUILD_UI=${BUILD_UI} \
+        -DDEPLOY_APPS=OFF \
+        ${CMAKE_DISTRO_FLAG}
+    cmake --build "build/${DISTRO}/Debug" --parallel "${NPROC}"
+fi
 
 ###############################################################################
 # Release Build
 ###############################################################################
 
-cmake -S . -B build/Release \
+if [ "$DEPLOY" -eq 1 ]; then
+    DEPLOY_APPS_FLAG=ON
+else
+    DEPLOY_APPS_FLAG=OFF
+fi
+
+cmake -S . -B "build/${DISTRO}/Release" \
     -DCMAKE_PREFIX_PATH="$(dirname "$QTBIN")" \
     -DCMAKE_COLOR_DIAGNOSTICS=ON \
     -DCMAKE_GENERATOR=Ninja \
-    -DCMAKE_BUILD_TYPE=Release
-cmake --build build/Release
+    -DCMAKE_BUILD_TYPE=Release \
+    -DBUILD_UI=${BUILD_UI} \
+    -DDEPLOY_APPS=${DEPLOY_APPS_FLAG} \
+    ${CMAKE_DISTRO_FLAG}
+cmake --build "build/${DISTRO}/Release" --parallel "${NPROC}"
+
+###############################################################################
+# Install (opt-in via --install)
+###############################################################################
+
+if [ "$INSTALL" -eq 1 ]; then
+    sudo cmake --install "build/${DISTRO}/Release"
+fi
 
 ###############################################################################
 # Qt Runtime Deployment
+#
+# Only meaningful for a GUI build: --no-gui builds no Qt GUI applications, so
+# there is nothing to bundle the Qt Gui/Widgets/Multimedia stack for.
 ###############################################################################
+
+if [ "$BUILD_UI" = "OFF" ]; then
+    echo ""
+    echo "--no-gui: skipping Qt runtime deployment (no GUI applications were built)."
+    echo "Check __Builds directory"
+    exit 0
+fi
+
+if [ "$DEPLOY" -ne 1 ]; then
+    echo ""
+    echo "Skipping Qt runtime bundling; the applications will use the system Qt."
+    echo "Re-run with --deploy to bundle the Qt runtime for distribution."
+    echo "Check __Builds directory"
+    exit 0
+fi
 
 echo ""
 echo "=========================================================="
@@ -82,9 +186,9 @@ echo "=========================================================="
 
 QT_ROOT="$(dirname "$QTBIN")"
 
-DEPLOY_BIN_DIR="__Builds/Linux/Release/bin"
-DEPLOY_LIB_DIR="__Builds/Linux/Release/lib"
-DEPLOY_PLUGIN_DIR="__Builds/Linux/Release/plugins"
+DEPLOY_BIN_DIR="__Builds/${BUILD_OUTPUT_DIR}/Release/bin"
+DEPLOY_LIB_DIR="__Builds/${BUILD_OUTPUT_DIR}/Release/lib"
+DEPLOY_PLUGIN_DIR="__Builds/${BUILD_OUTPUT_DIR}/Release/plugins"
 
 mkdir -p "$DEPLOY_LIB_DIR"
 mkdir -p "$DEPLOY_PLUGIN_DIR"
@@ -297,7 +401,7 @@ echo "=========================================================="
 
 echo ""
 echo "Release Output:"
-echo "  __Builds/Linux/Release"
+echo "  __Builds/${BUILD_OUTPUT_DIR}/Release"
 
 echo ""
 echo "Libraries:"

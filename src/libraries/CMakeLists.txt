@@ -8,8 +8,10 @@ set(CMAKE_INCLUDE_CURRENT_DIR ON)
 
 find_package(QT NAMES Qt6 REQUIRED COMPONENTS Core)
 
-qt_standard_project_setup(REQUIRES 6.9)
+qt_standard_project_setup(REQUIRES 6.8)
 
 add_subdirectory(qcommon-console)
-add_subdirectory(qcommon)
-add_subdirectory(ui-common)
+if(BUILD_UI)
+    add_subdirectory(qcommon)
+    add_subdirectory(ui-common)
+endif()
