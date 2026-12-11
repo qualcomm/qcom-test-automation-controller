@@ -51,11 +51,11 @@ QTAC is a software suite that enables users to control Qualcomm devices remotely
 
 | Category | Software | Minimum Version |
 | :-- | :-- | :-- |
-| **OS** | Windows / Debian | Windows 10+ / Ubuntu 22.04+ |
-| **Compiler** | [MSVC 2022](https://aka.ms/vs/17/release/vs_community.exe) / GCC | MSVC 2022 / GCC-11, G++-11, GLIBC-2.35 |
+| **OS** | Windows / Linux / macOS | Windows 10+ / Ubuntu 22.04+ / macOS as supported by your Qt build ([Qt 6.8 platforms](https://doc.qt.io/qt-6.8/supported-platforms.html)) |
+| **Compiler** | [MSVC 2022](https://aka.ms/vs/17/release/vs_community.exe) / GCC / Apple Clang | MSVC 2022 / GCC-11, G++-11, GLIBC-2.35 / Xcode Command Line Tools |
 | **Build System** | [CMake](https://cmake.org/download/) | 3.24+ |
 | **Build Tool** | [Ninja](https://ninja-build.org/) (via Qt installer, system package manager, or direct download) | 1.10+ |
-| **UI Framework** | [Qt Open-source](https://www.qt.io/download-qt-installer-oss) | 6.9.0+ |
+| **UI Framework** | [Qt Open-source](https://www.qt.io/download-qt-installer-oss) | 6.8.0+ |
 
 > [!NOTE]
 > Review license terms for [Visual Studio](https://visualstudio.microsoft.com/license-terms/) and [Qt](https://www.qt.io/development/download-open-source). MSVC 2022 is linked as Qt does not yet support later MSVC versions.
@@ -74,6 +74,8 @@ QTAC is a software suite that enables users to control Qualcomm devices remotely
 > | **Windows x64** | [`CDM-v2.12.36.4-WHQL-Certified.zip`](https://web.archive.org/web/20250820134143/https://ftdichip.com/wp-content/uploads/2023/09/CDM-v2.12.36.4-WHQL-Certified.zip) |
 > | **Windows ARM64** | [`CDM-v2.12.36.20-for-ARM64-WHQL-Certified.zip`](https://web.archive.org/web/20250821211500/https://ftdichip.com/wp-content/uploads/2025/03/CDM-v2.12.36.20-for-ARM64-WHQL-Certified.zip) |
 > | **Linux x86_64** | [`libftd2xx-linux-x86_64-1.4.33.tgz`](https://web.archive.org/web/20250822044524/https://ftdichip.com/wp-content/uploads/2025/03/libftd2xx-linux-x86_64-1.4.33.tgz) |
+> | **Linux ARMv8** | [`libftd2xx-linux-arm-v8-1.4.33.tgz`](https://ftdichip.com/wp-content/uploads/2025/03/libftd2xx-linux-arm-v8-1.4.33.tgz) |
+> | **macOS** | [`D2XX1.4.30.dmg`](https://ftdichip.com/wp-content/uploads/2024/04/D2XX1.4.30.dmg) |
 
 ### Optional Software
 
