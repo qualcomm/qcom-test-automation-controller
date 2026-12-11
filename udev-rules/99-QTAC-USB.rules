@@ -15,5 +15,8 @@ ATTRS{idVendor}=="0403", ATTRS{idProduct}=="6015" ATTRS{product}=="*[Bb]ug[Hh]op
 # Rule for the Arduino BugHopper V2 board (HID over hidraw)
 SUBSYSTEM=="hidraw", ATTRS{idVendor}=="2341", ATTRS{idProduct}=="b001", MODE:="666"
 
-# Following rule provides access to use the USB endpoint
-SUBSYSTEMS=="usb", ACTION=="add", MODE="0666", GROUP="dialout"
+# Following rules provide access to use the USB endpoint of the debug boards.
+# Matched on vendor/product so that unrelated USB devices are left with their
+# default kernel permissions.
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="0403", ATTR{idProduct}=="6010|6011|6015", MODE="0660", GROUP="dialout"
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="05c6", ATTR{idProduct}=="9302", MODE="0660", GROUP="dialout"
