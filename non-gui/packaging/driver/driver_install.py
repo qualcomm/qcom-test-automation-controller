@@ -32,12 +32,14 @@ import os
 import platform
 import re
 import shutil
+import ssl
 import subprocess
 import sys
 import tarfile
 import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 from pathlib import Path, PurePosixPath
@@ -152,15 +154,47 @@ def raw_wayback_url(url):
     return WAYBACK_SNAPSHOT.sub(r"\1id_\2", url, count=1)
 
 
+def check_download_url(url):
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme.lower() != "https" or not parts.netloc:
+        raise InstallError(f"only https:// download URLs are allowed, got: {url}\n"
+                           "To use a local file, pass it with --archive <file>.")
+
+
+class HttpsOnlyRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Follow redirects only when they stay on https://."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if urllib.parse.urlsplit(newurl).scheme.lower() != "https":
+            raise urllib.error.HTTPError(newurl, code,
+                                         f"refusing redirect to non-https URL: {newurl}",
+                                         headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def https_opener():
+    opener = urllib.request.OpenerDirector()
+    for handler in (urllib.request.ProxyHandler(),  # honours HTTPS_PROXY
+                    urllib.request.HTTPSHandler(context=ssl.create_default_context()),
+                    HttpsOnlyRedirectHandler(),
+                    urllib.request.HTTPDefaultErrorHandler(),
+                    urllib.request.HTTPErrorProcessor(),
+                    urllib.request.UnknownHandler()):
+        opener.add_handler(handler)
+    return opener
+
+
 def download(url, destination):
     url = raw_wayback_url(url)
+    check_download_url(url)
     request = urllib.request.Request(url, headers={"User-Agent": "qtac-ftdi-installer/1.0"})
+    opener = https_opener()
     last_error = None
 
     for attempt in range(1, DOWNLOAD_ATTEMPTS + 1):
         log(f"Downloading (attempt {attempt}/{DOWNLOAD_ATTEMPTS}): {url}")
         try:
-            with urllib.request.urlopen(request, timeout=DOWNLOAD_TIMEOUT_S) as response:
+            with opener.open(request, timeout=DOWNLOAD_TIMEOUT_S) as response:
                 content_type = response.headers.get("Content-Type", "")
                 if "text/html" in content_type.lower():
                     raise InstallError(f"server returned a web page ({content_type}) instead of the archive")
@@ -194,6 +228,34 @@ def check_member_path(root, name):
     target = (root / name).resolve()
     if target != root and root not in target.parents:
         raise InstallError(f"unsafe path in archive: {name}")
+    return target
+
+
+def extract_tar(archive, root):
+    with tarfile.open(archive, "r:*") as tar:
+        members = tar.getmembers()
+        if not members:
+            raise InstallError(f"{archive.name} is empty")
+        
+        for member in members:
+            check_member_path(root, member.name)
+
+        for member in members:
+            target = check_member_path(root, member.name)
+            if target == root:
+                continue
+            if member.isdir():
+                target.mkdir(parents=True, exist_ok=True)
+            elif member.isfile():
+                source = tar.extractfile(member)
+                if source is None:
+                    raise InstallError(f"cannot read {member.name} from {archive.name}")
+                target.parent.mkdir(parents=True, exist_ok=True)
+                with source, open(target, "wb") as output:
+                    shutil.copyfileobj(source, output)
+                os.chmod(target, (member.mode & 0o755) | 0o600)
+            else:
+                log(f"Skipping link/special archive entry: {member.name}")
 
 
 def extract(archive, destination):
@@ -211,16 +273,7 @@ def extract(archive, destination):
         return
 
     if tarfile.is_tarfile(archive):
-        with tarfile.open(archive, "r:*") as tar:
-            members = tar.getmembers()
-            if not members:
-                raise InstallError(f"{archive.name} is empty")
-            for member in members:
-                check_member_path(root, member.name)
-            if hasattr(tarfile, "data_filter"):
-                tar.extractall(destination, filter="data")
-            else:
-                tar.extractall(destination)
+        extract_tar(archive, root)
         return
 
     raise InstallError(f"{archive.name} is not a valid zip or tar archive (corrupt download?)")
