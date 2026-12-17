@@ -43,9 +43,11 @@ _LIB_NAMES = {
 }
 
 _LIBS = {
-    ("win32",  "AMD64"): Path("__Builds/x64/Release/bin/TACDev.dll"),
-    ("win32",  "ARM64"): Path("__Builds/ARM64/Release/bin/TACDev.dll"),
-    ("linux",  "x86_64"): Path("__Builds/Linux/Release/lib/libTACDev.so"),
+    ("win32",  "AMD64"):   Path("__Builds/x64/Release/bin/TACDev.dll"),
+    ("win32",  "ARM64"):   Path("__Builds/ARM64/Release/bin/TACDev.dll"),
+    ("linux",  "x86_64"):  Path("__Builds/Linux/Release/lib/libTACDev.so"),
+    ("linux",  "aarch64"): Path("__Builds/Linux/Release/lib/libTACDev.so"),
+    ("linux",  "arm64"):   Path("__Builds/Linux/Release/lib/libTACDev.so"),
 }
 
 _THIS_FILE_PARENTS = Path(__file__).resolve().parents
@@ -60,7 +62,7 @@ def _find_lib() -> Path:
     if rel is None:
         logger.error(
             f"Unsupported platform: {platform.system()} {machine}.\n"
-            "  QTAC supports Windows x64, Windows ARM64, and Linux x86_64."
+            "  QTAC supports Windows x64, Windows ARM64, Linux x86_64, and Linux ARM64."
         )
         exit(1)
 

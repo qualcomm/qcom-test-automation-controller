@@ -33,7 +33,7 @@
 cmake_minimum_required(VERSION 3.16)
 project(qtac-core VERSION 0.1.0 LANGUAGES CXX)
 
-include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/QtacCommon.cmake)
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/QTACCommon.cmake)
 
 set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -182,7 +182,7 @@ target_include_directories(qtac-core PUBLIC
 )
 
 target_compile_features(qtac-core PUBLIC cxx_std_11)
-QtacCoreSettings(qtac-core)
+QTACCoreSettings(qtac-core)
 
 # Boost — fetched via FetchContent in source/CMakeLists.txt
 # BOOST_ALL_NO_LIB disables Boost's Windows auto-link pragmas so the linker

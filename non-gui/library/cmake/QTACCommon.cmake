@@ -39,8 +39,6 @@ if(WIN32)
 endif()
 
 if(UNIX)
-    list(APPEND QTAC_CORE_DEFINITIONS __X86_64__)
-
     set(QTAC_CORE_CXX_FLAGS
         -Werror
         -Wno-unused-result
@@ -114,7 +112,7 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${QTAC_STATIC_LIBPATH})
 set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${QTAC_STATIC_LIBPATH})
 
 # Function to apply common settings to a target
-function(QtacCoreSettings target_name)
+function(QTACCoreSettings target_name)
     target_compile_definitions(${target_name} PRIVATE ${QTAC_CORE_DEFINITIONS})
 
     if(UNIX AND QTAC_CORE_CXX_FLAGS)

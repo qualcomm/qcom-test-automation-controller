@@ -8,6 +8,7 @@ Supported platforms (detected automatically):
   Windows x64    FTDI CDM 2.12.36.4 WHQL driver, installed with pnputil
   Windows ARM64  FTDI CDM 2.12.36.20 ARM64 WHQL driver, installed with pnputil
   Linux x86_64   FTDI D2XX libftd2xx 1.4.33, installed to <prefix>/lib and <prefix>/include
+  Linux ARM64    FTDI D2XX libftd2xx 1.4.33 ARMv8, installed to <prefix>/lib and <prefix>/include
 
 The archives come from the Wayback Machine copies of FTDI's releases, the same
 URLs third-party/CMakeLists.txt uses for the build.
@@ -55,6 +56,10 @@ PACKAGES = {
     },
     ("linux", "x64"): {
         "url": "https://web.archive.org/web/20250822044524/https://ftdichip.com/wp-content/uploads/2025/03/libftd2xx-linux-x86_64-1.4.33.tgz",
+        "kind": "linux-d2xx",
+    },
+    ("linux", "arm64"): {
+        "url": "https://web.archive.org/web/20250822162832/https://ftdichip.com/wp-content/uploads/2025/03/libftd2xx-linux-arm-v8-1.4.33.tgz",
         "kind": "linux-d2xx",
     },
 }
@@ -187,7 +192,7 @@ def https_opener():
 def download(url, destination):
     url = raw_wayback_url(url)
     check_download_url(url)
-    request = urllib.request.Request(url, headers={"User-Agent": "qtac-ftdi-installer/1.0"})
+    request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     opener = https_opener()
     last_error = None
 
@@ -502,7 +507,7 @@ def main():
         log(f"Detected platform: {os_name} {arch}")
 
         package = PACKAGES.get((os_name, arch))
-        if os_name == "linux" and arch != "x64":
+        if package is None and os_name == "linux":
             package = {"url": None, "kind": "linux-d2xx"}
         if package is None:
             raise InstallError(f"no FTDI package is defined for {os_name} {arch}")

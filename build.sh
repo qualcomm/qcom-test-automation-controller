@@ -22,12 +22,13 @@ if [ ! -d "$QTBIN" ]; then
     exit 1
 fi
 
-if ! echo "$QTBIN" | grep -q "gcc_64"; then
+if ! echo "$QTBIN" | grep -qE "gcc_64|gcc_arm64"; then
     echo ""
     echo "ERROR: QTBIN does not point to a GCC 64-bit Qt installation."
     echo "       QTBIN is currently: $QTBIN"
-    echo "       A Linux build requires the Qt GCC 64-bit component. QTBIN must contain 'gcc_64', e.g.:"
+    echo "       A Linux build requires the Qt GCC 64-bit component. QTBIN must contain 'gcc_64' or 'gcc_arm64', e.g.:"
     echo "         export QTBIN=/path/to/Qt/<version>/gcc_64/bin"
+    echo "         export QTBIN=/path/to/Qt/<version>/gcc_arm64/bin"
     exit 1
 fi
 

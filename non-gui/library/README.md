@@ -9,7 +9,7 @@ Used by `TACDev.dll` and `qtac-app` to eliminate the Qt dependency from core log
 ```
 source/library/
 ├── cmake/
-│   └── QtacCommon.cmake       # Shared build settings (platform flags, output paths)
+│   └── QTACCommon.cmake       # Shared build settings (platform flags, output paths)
 ├── include/qtac/
 │   ├── ByteArray.h            # QByteArray replacement (header-only)
 │   ├── String.h               # QString replacement

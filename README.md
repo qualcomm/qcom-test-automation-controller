@@ -72,6 +72,7 @@ QTAC is a software suite that enables users to control Qualcomm devices remotely
 > | **Windows x64** | [`CDM-v2.12.36.4-WHQL-Certified.zip`](https://web.archive.org/web/20250820134143/https://ftdichip.com/wp-content/uploads/2023/09/CDM-v2.12.36.4-WHQL-Certified.zip) |
 > | **Windows ARM64** | [`CDM-v2.12.36.20-for-ARM64-WHQL-Certified.zip`](https://web.archive.org/web/20250821211500/https://ftdichip.com/wp-content/uploads/2025/03/CDM-v2.12.36.20-for-ARM64-WHQL-Certified.zip) |
 > | **Linux x86_64** | [`libftd2xx-linux-x86_64-1.4.33.tgz`](https://web.archive.org/web/20250822044524/https://ftdichip.com/wp-content/uploads/2025/03/libftd2xx-linux-x86_64-1.4.33.tgz) |
+> | **Linux ARM64** | [`libftd2xx-linux-arm-v8-1.4.33.tgz`](https://web.archive.org/web/20250822162832/https://ftdichip.com/wp-content/uploads/2025/03/libftd2xx-linux-arm-v8-1.4.33.tgz) |
 
 ### Optional Software
 
@@ -140,7 +141,7 @@ __Builds\ARM64\Release\QTAC.exe
    - Install Qt 6.9+ for **GCC 64-bit** and **Qt Serial Port** and **Qt Multimedia** components using [Qt Online Installer](https://www.qt.io/download-qt-installer-oss)
 
    > [!NOTE]
-   > Distribution Qt packages (for example `apt install qt6-base-dev`) are not supported. Ubuntu 24.04 ships Qt 6.4, which is below the 6.9 minimum. `build.sh` also requires `QTBIN` to point to a Qt Online Installer `gcc_64/bin` directory.
+   > Distribution Qt packages (for example `apt install qt6-base-dev`) are not supported. Ubuntu 24.04 ships Qt 6.4, which is below the 6.9 minimum. `build.sh` also requires `QTBIN` to point to a Qt Online Installer `gcc_64/bin` (x86_64) or `gcc_arm64/bin` (ARM64) directory.
 2. **Build Dependencies**:
    ```bash
    sudo apt install build-essential ninja-build libudev-dev uuid-dev libgl1-mesa-dev libfontconfig1 libfreetype6
@@ -157,8 +158,14 @@ __Builds\ARM64\Release\QTAC.exe
    sudo udevadm control --reload
    ```
 4. **Environment Variable**:
+
+   **x86_64**:
    ```bash
    export QTBIN=/path/to/Qt/directory/<version>/gcc_64/bin
+   ```
+   **ARM64**:
+   ```bash
+   export QTBIN=/path/to/Qt/directory/<version>/gcc_arm64/bin
    ```
 
 ### Build & Usage
