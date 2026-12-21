@@ -8,6 +8,7 @@
 
 #include "FTDIPlatformConfiguration.h"
 #include "FT232HPlatformConfiguration.h"
+#include "FT2232HPlatformConfiguration.h"
 
 // QT
 #include <QMap>
@@ -72,6 +73,7 @@ private:
 
 	_FTDIPlatformConfiguration*				_ftdiPlatformConfiguration{Q_NULLPTR};
 	_FT232HPlatformConfiguration*			_ft232hPlatformConfiguration{Q_NULLPTR};
+	_FT2232HPlatformConfiguration*			_ft2232hPlatformConfiguration{Q_NULLPTR};
 };
 
 #endif // FTDIEDITORVIEW_H
