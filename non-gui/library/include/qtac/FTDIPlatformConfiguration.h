@@ -1,8 +1,6 @@
 // Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 // SPDX-License-Identifier: BSD-3-Clause
 
-// Authors: Biswajit Roy, Michael Simpson
-
 #ifndef QTAC_FTDIPLATFORMCONFIGURATION_H
 #define QTAC_FTDIPLATFORMCONFIGURATION_H
 

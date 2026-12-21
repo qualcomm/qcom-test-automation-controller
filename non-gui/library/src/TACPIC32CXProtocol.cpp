@@ -1,8 +1,6 @@
 // Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 // SPDX-License-Identifier: BSD-3-Clause
 
-// Author: Biswajit Roy
-
 #include <qtac/TACPIC32CXProtocol.h>
 #include <qtac/TACPIC32CXCoder.h>
 #include <qtac/TACDriveThread.h>

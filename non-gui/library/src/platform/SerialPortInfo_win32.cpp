@@ -1,7 +1,6 @@
 // Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 // SPDX-License-Identifier: BSD-3-Clause
 
-// Authors: Michael Simpson, Biswajit Roy
 // Windows implementation of SerialPortInfo::availablePorts().
 //
 // libserialport's sp_get_port_transport() does not always detect USB transport

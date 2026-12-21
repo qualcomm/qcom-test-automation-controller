@@ -1,7 +1,6 @@
 // Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 // SPDX-License-Identifier: BSD-3-Clause
 
-// Authors: Michael Simpson, Biswajit Roy
 // POSIX (Linux/macOS) implementation of SerialPortInfo::availablePorts().
 // libserialport reads VID/PID and serial number from sysfs on Linux,
 // which works correctly without any additional registry fallback.

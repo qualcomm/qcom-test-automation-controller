@@ -1,8 +1,6 @@
 // Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 // SPDX-License-Identifier: BSD-3-Clause
 
-// Authors: msimpson, biswroy
-
 #ifndef QTAC_FTDICHIPSET_H
 #define QTAC_FTDICHIPSET_H
 

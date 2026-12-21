@@ -1,8 +1,6 @@
 // Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 // SPDX-License-Identifier: BSD-3-Clause
 
-// Author: Michael Simpson
-
 #include <qtac/TACPSOCProtocol.h>
 #include <qtac/TACPSOCCoder.h>
 #include <qtac/TACDriveThread.h>

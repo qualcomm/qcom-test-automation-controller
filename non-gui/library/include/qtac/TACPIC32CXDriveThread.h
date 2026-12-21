@@ -1,7 +1,6 @@
 // Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 // SPDX-License-Identifier: BSD-3-Clause
 
-// Author: Biswajit Roy
 // Qt-free reimplementation of TACPIC32CXDriveThread from qcommon-console.
 
 #pragma once

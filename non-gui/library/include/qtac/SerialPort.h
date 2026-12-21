@@ -1,7 +1,6 @@
 // Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 // SPDX-License-Identifier: BSD-3-Clause
 
-// Authors: Michael Simpson, Biswajit Roy
 // Adapted from tac-core/SerialPort.h — uses qtac:: types, removes QCommonConsoleGlobal.h
 
 #ifndef QTAC_SERIALPORT_H

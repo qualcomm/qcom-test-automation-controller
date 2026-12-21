@@ -1,8 +1,6 @@
 // Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 // SPDX-License-Identifier: BSD-3-Clause
 
-// Authors: Michael Simpson, Biswajit Roy
-
 #include <qtac/AlpacaDevice.h>
 #include <qtac/TACDriveThread.h>
 #include <qtac/STM32Device.h>

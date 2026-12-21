@@ -1,7 +1,6 @@
 // Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 // SPDX-License-Identifier: BSD-3-Clause
 
-// Author: Michael Simpson
 // Qt-free reimplementation of TACLiteCoder from qcommon-console.
 
 #pragma once

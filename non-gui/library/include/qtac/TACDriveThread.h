@@ -1,7 +1,6 @@
 // Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 // SPDX-License-Identifier: BSD-3-Clause
 
-// Authors: Michael Simpson, Biswajit Roy
 // Qt-free reimplementation of TACDriveThread from qcommon-console.
 // Qt signals replaced with std::function<> callbacks.
 
