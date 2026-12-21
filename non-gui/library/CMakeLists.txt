@@ -1,5 +1,5 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
-# SPDX-License-Identifier: BSD-3-Clause
+# SPDX-License-Identifier: BSD-3-Clause-Clear
 
 cmake_minimum_required(VERSION 3.16)
 project(qtac-core VERSION 0.1.0 LANGUAGES CXX)

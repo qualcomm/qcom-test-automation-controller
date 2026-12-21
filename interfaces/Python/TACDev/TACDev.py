@@ -1,5 +1,5 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
-# SPDX-License-Identifier: BSD-3-Clause
+# SPDX-License-Identifier: BSD-3-Clause-Clear
 # Don't modify this file or copy it's contents to directories.
 # If you do, you run the risk of missing out on bug fixes and product updates.
 import logging

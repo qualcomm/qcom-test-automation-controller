@@ -1,7 +1,7 @@
 ﻿#ifndef TACCOMMANDS_H
 #define TACCOMMANDS_H
 // Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: BSD-3-Clause-Clear
 
 #include "StringUtilities.h"
 

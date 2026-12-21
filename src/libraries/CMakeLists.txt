@@ -1,5 +1,5 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
-# SPDX-License-Identifier: BSD-3-Clause
+# SPDX-License-Identifier: BSD-3-Clause-Clear
 
 cmake_minimum_required(VERSION 3.24)
 project(libraries VERSION 1.0 LANGUAGES C CXX)

@@ -1,7 +1,7 @@
 #ifndef BASICCOLOR_H
 #define BASICCOLOR_H
 // Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: BSD-3-Clause-Clear
 
 // QT's color class is based in the gui lib.  We want this library to not be dependant on gui or widgets.
 

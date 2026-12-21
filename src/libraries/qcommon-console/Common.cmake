@@ -1,5 +1,5 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
-# SPDX-License-Identifier: BSD-3-Clause
+# SPDX-License-Identifier: BSD-3-Clause-Clear
 
 # Include version information
 include(${CMAKE_SOURCE_DIR}/src/libraries/qcommon-console/version.cmake)

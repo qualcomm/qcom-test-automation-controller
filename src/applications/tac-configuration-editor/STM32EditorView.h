@@ -1,7 +1,7 @@
 #ifndef STM32EDITORVIEW_H
 #define STM32EDITORVIEW_H
 // Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: BSD-3-Clause-Clear
 
 #include "EditorView.h"
 

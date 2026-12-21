@@ -1,5 +1,5 @@
 // Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: BSD-3-Clause-Clear
 
 // Platform-independent helpers for SerialPortInfo.
 // availablePorts() is implemented in SerialPortInfo_win32.cpp / SerialPortInfo_posix.cpp.

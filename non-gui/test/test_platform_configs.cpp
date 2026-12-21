@@ -1,5 +1,5 @@
 // Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: BSD-3-Clause-Clear-Clear
 
 #include <qtac/STM32PlatformConfiguration.h>
 #include <qtac/PSOCPlatformConfiguration.h>

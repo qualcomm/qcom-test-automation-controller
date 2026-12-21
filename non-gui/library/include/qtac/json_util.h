@@ -1,5 +1,5 @@
 // Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
-// SPDX-License-Identifier: BSD-3-Clause
+// SPDX-License-Identifier: BSD-3-Clause-Clear
 
 // Compatibility shim for code that used to include this header directly.
 // All types and helpers are now in <qtac/Json.h>; this header just re-exports
