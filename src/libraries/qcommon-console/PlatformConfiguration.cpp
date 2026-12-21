@@ -7,6 +7,7 @@
 #include "ConsoleApplicationEnhancements.h"
 #include "FTDIPlatformConfiguration.h"
 #include "FT232HPlatformConfiguration.h"
+#include "FT2232HPlatformConfiguration.h"
 #include "PSOCPlatformConfiguration.h"
 #include "STM32PlatformConfiguration.h"
 
@@ -128,6 +129,10 @@ PlatformConfiguration _PlatformConfiguration::createPlatformConfiguration(DebugB
 		result = PlatformConfiguration(new _STM32PlatformConfiguration);
 		break;
 
+	case eFT2232H:
+		result = PlatformConfiguration(new _FT2232HPlatformConfiguration);
+		break;
+
 	default: ;
 	}
 
@@ -161,6 +166,10 @@ PlatformConfiguration _PlatformConfiguration::openPlatformConfiguration
 		else if (fileName.contains("_ft232h_", Qt::CaseInsensitive))
 		{
 			result = PlatformConfiguration(new _FT232HPlatformConfiguration);
+		}
+		else if (fileName.contains("_ft2232h_", Qt::CaseInsensitive))
+		{
+			result = PlatformConfiguration(new _FT2232HPlatformConfiguration);
 		}
 		else if (fileName.contains("_stm32_", Qt::CaseInsensitive))
 		{
@@ -408,6 +417,8 @@ void _PlatformConfiguration::setPlatform(const QString& platform)
 		_platform = eFTDI;
 	else if (platform.compare("pic32cx (automotive)", Qt::CaseInsensitive) == 0)
 		_platform = ePIC32CXAuto;
+	else if (platform.compare("ft2232h", Qt::CaseInsensitive) == 0)
+		_platform = eFT2232H;
 }
 
 PSOCVariant _PlatformConfiguration::variant()

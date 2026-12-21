@@ -20,9 +20,12 @@ const PlatformID ALPACA_LITE_ID{13};
 const PlatformID ALPACA_PIC32CX_ID{50};
 const PlatformID ALPACA_BUGHOPPER_ID{80};
 const PlatformID ALPACA_STM32_ID{95};
+const PlatformID ALPACA_FT2232H_ID{97};
 
 // USB descriptor reported by Arduino BugHopper V1 (FT232H) boards.
 constexpr char kBugHopperUSBDescriptor[] = "BugHopper";
+
+constexpr char kFT2232HUSBDescriptor[] = "ALPACA-LITE Firewheel Default";
 
 
 struct _PlatformEntry

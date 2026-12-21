@@ -10,6 +10,7 @@
 // QCommon
 class _FTDIPlatformConfiguration;
 class _FT232HPlatformConfiguration;
+class _FT2232HPlatformConfiguration;
 
 class QCOMMONCONSOLE_EXPORT FTDIDevice :
 	public _AlpacaDevice
@@ -30,6 +31,7 @@ public:
 private:
 	_FTDIPlatformConfiguration*					_ftdiPlatformConfiguration{Q_NULLPTR};
 	_FT232HPlatformConfiguration*				_ft232hPlatformConfiguration{Q_NULLPTR};
+	_FT2232HPlatformConfiguration*				_ft2232hPlatformConfiguration{Q_NULLPTR};
 };
 
 #endif // FTDIDEVICE_H

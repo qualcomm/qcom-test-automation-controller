@@ -129,7 +129,7 @@ QByteArray _FTDIChipset::normalizeSerialNumber(DebugBoardType boardType, const Q
 {
 	QByteArray serialNumber{segmentSerialNumber};
 
-	if (boardType == eFTDI)
+	if (boardType == eFTDI || boardType == eFT2232H)
 	{
 		serialNumber = serialNumber.remove(serialNumber.length() - 1, 1);
 	}
@@ -143,7 +143,7 @@ bool _FTDIChipset::open(FTDIPinSets pinsets)
 	quint8 mask;
 	quint8 mode;
 
-	if (_boardType == eFTDI)
+	if (_boardType == eFTDI || _boardType == eFT2232H)
 	{
 		mask = 0xff;
 		mode = FT_BITMODE_ASYNC_BITBANG;
@@ -160,6 +160,10 @@ bool _FTDIChipset::open(FTDIPinSets pinsets)
 	AppCore::writeToApplicationLog(QString("Bus B : ") + (pinsets.testFlag(eB) ? "true" : "false") + "\n");
 	AppCore::writeToApplicationLog(QString("Bus C : ") + (pinsets.testFlag(eC) ? "true" : "false") + "\n");
 	AppCore::writeToApplicationLog(QString("Bus D : ") + (pinsets.testFlag(eD) ? "true" : "false") + "\n");
+
+	const bool hasBusesCD{_boardType != eFT2232H};
+	if (hasBusesCD == false && (pinsets.testFlag(eC) || pinsets.testFlag(eD)))
+		AppCore::writeToApplicationLog("FT2232H has no bus C/D; ignoring request to open them\n");
 
 	if (pinsets.testFlag(eA))
 	{
@@ -193,7 +197,7 @@ bool _FTDIChipset::open(FTDIPinSets pinsets)
 		}
 	}
 
-	if (pinsets.testFlag(eC))
+	if (hasBusesCD && pinsets.testFlag(eC))
 	{
 		ftStatus = FT_OpenEx(_cSerialNumber.data(), FT_OPEN_BY_SERIAL_NUMBER, &_cHandle);
 		if (ftStatus == FT_OK)
@@ -209,7 +213,7 @@ bool _FTDIChipset::open(FTDIPinSets pinsets)
 		}
 	}
 
-	if (pinsets.testFlag(eD))
+	if (hasBusesCD && pinsets.testFlag(eD))
 	{
 		ftStatus = FT_OpenEx(_dSerialNumber.data(), FT_OPEN_BY_SERIAL_NUMBER, &_dHandle);
 		if (ftStatus == FT_OK)
@@ -415,6 +419,14 @@ bool _FTDIChipset::write
 	void* handle{Q_NULLPTR};
 	CharBit* charBit{Q_NULLPTR};
 
+	if (_boardType == eFT2232H && pin > 15)
+	{
+		QString message = QString("FT2232H Write Failed: pin %1 is out of range (FT2232H has pins 0-15 on buses A/B)\n").arg(pin);
+		AppCore::writeToApplicationLog(message);
+		_lastError = message.toLatin1();
+		return false;
+	}
+
 	if (pin <= 7) // a
 	{
 		if (_aHandle != Q_NULLPTR)
@@ -605,6 +617,44 @@ PlatformID _FTDIChipset::nameToPlatform
 	return PlatformContainer::fromUSBDescriptor(deviceName);
 }
 
+bool _FTDIChipset::isFT2232HFamily
+(
+	unsigned long deviceType
+)
+{
+	// FT2232H family device types reported by D2XX (FT_DEVICE enum in ftd2xx.h)
+	return deviceType == FT_DEVICE_2232H
+		|| deviceType == FT_DEVICE_2232HP
+		|| deviceType == FT_DEVICE_2233HP
+		|| deviceType == FT_DEVICE_2232HA;
+}
+
+void _FTDIChipset::checkFT2232HDeviceType
+(
+	DebugBoardType boardType,
+	unsigned long deviceType,
+	const QString& description
+)
+{
+	// Cross-check the configured board type against the chip type D2XX reports.
+	// Log only: enumeration continues so existing boards are unaffected.
+	const bool reportedFT2232H = isFT2232HFamily(deviceType);
+
+	if (boardType == eFT2232H && reportedFT2232H == false)
+	{
+		AppCore::writeToApplicationLogLine(
+			QString("FT2232H mismatch: '%1' is configured as FT2232H but D2XX reports device type %2")
+			.arg(description).arg(deviceType));
+	}
+	else if (boardType == eFTDI && reportedFT2232H)
+	{
+		AppCore::writeToApplicationLogLine(
+			QString("FT2232H mismatch: '%1' is an FT2232H (device type %2) but is configured as FTDI (FT4232H); "
+					"it has no bus C/D. Use a device catalog entry with board type FT2232H.")
+			.arg(description).arg(deviceType));
+	}
+}
+
 #ifdef Q_OS_LINUX
 void _FTDIChipset::linuxTraversal()
 {
@@ -651,6 +701,7 @@ void _FTDIChipset::linuxTraversal()
 							QByteArray deviceSerialNumber(SerialNumber);
 							TACPlatformEntry platformEntry = _PlatformConfiguration::getEntry(platformID);
 							DebugBoardType boardType = platformEntry._platformEntry->_boardtype;
+							checkFT2232HDeviceType(boardType, Type, description);
 							QByteArray serialNumber = _FTDIChipset::normalizeSerialNumber(boardType, deviceSerialNumber);
 
 							if (serialNumber.isEmpty() == false)
@@ -757,6 +808,7 @@ void _FTDIChipset::windowsTraversal()
 						QByteArray deviceSerialNumber = devInfoList[i].SerialNumber;
 						TACPlatformEntry platformEntry = _PlatformConfiguration::getEntry(platformId);
 						DebugBoardType boardType = platformEntry._platformEntry->_boardtype;
+						checkFT2232HDeviceType(boardType, devInfoList[i].Type, description);
 						QByteArray serialNumber = _FTDIChipset::normalizeSerialNumber(boardType, deviceSerialNumber);
 
 

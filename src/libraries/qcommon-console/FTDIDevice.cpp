@@ -9,6 +9,7 @@
 #include "AppCore.h"
 #include "FTDIPlatformConfiguration.h"
 #include "FT232HPlatformConfiguration.h"
+#include "FT2232HPlatformConfiguration.h"
 #include "mymemcpy.h"
 #include "Range.h"
 
@@ -67,8 +68,10 @@ bool FTDIDevice::programDevice
 		{
 			if (tacPlatformEntry._platformEntry->_boardtype == eFTDI)
 				usbDescriptor = "ALPACA-LITE MTP DEBUG BOARD";
+			else if (tacPlatformEntry._platformEntry->_boardtype == eFT2232H)
+				usbDescriptor = kFT2232HUSBDescriptor;
 			else
-				usbDescriptor = "BugHopper";
+				usbDescriptor = kBugHopperUSBDescriptor;
 		}
 
 		ftStatus = FT_OpenEx(serialNumber.data(), FT_OPEN_BY_SERIAL_NUMBER, &ftHandle);
@@ -98,17 +101,30 @@ bool FTDIDevice::programDevice
 
 				bool temp;
 
-				temp = tacPlatformEntry._platformEntry->_pinSets[0].testFlag(eA);
-				ftData.AIsVCP8 = temp ? 0 : 1;
+				if (tacPlatformEntry._platformEntry->_boardtype == eFT2232H)
+				{
+					// FT2232H uses the Rev 7 (FT2232H) extension fields of FT_PROGRAM_DATA.
+					// A channel in the pin set is driven over D2XX; otherwise it loads the VCP driver.
+					temp = tacPlatformEntry._platformEntry->_pinSets[0].testFlag(eA);
+					ftData.AIsVCP7 = temp ? 0 : 1;
 
-				temp = tacPlatformEntry._platformEntry->_pinSets[0].testFlag(eB);
-				ftData.BIsVCP8 = temp ? 0 : 1;
+					temp = tacPlatformEntry._platformEntry->_pinSets[0].testFlag(eB);
+					ftData.BIsVCP7 = temp ? 0 : 1;
+				}
+				else
+				{
+					temp = tacPlatformEntry._platformEntry->_pinSets[0].testFlag(eA);
+					ftData.AIsVCP8 = temp ? 0 : 1;
 
-				temp = tacPlatformEntry._platformEntry->_pinSets[0].testFlag(eC);
-				ftData.CIsVCP8 = temp ? 0 : 1;
+					temp = tacPlatformEntry._platformEntry->_pinSets[0].testFlag(eB);
+					ftData.BIsVCP8 = temp ? 0 : 1;
 
-				temp = tacPlatformEntry._platformEntry->_pinSets[0].testFlag(eD);
-				ftData.DIsVCP8= temp ? 0 : 1;
+					temp = tacPlatformEntry._platformEntry->_pinSets[0].testFlag(eC);
+					ftData.CIsVCP8 = temp ? 0 : 1;
+
+					temp = tacPlatformEntry._platformEntry->_pinSets[0].testFlag(eD);
+					ftData.DIsVCP8= temp ? 0 : 1;
+				}
 
 				ftStatus = FT_EE_Program(ftHandle, &ftData);
 				if (ftStatus == FT_OK)
@@ -189,6 +205,8 @@ bool FTDIDevice::open()
 	{
 		if (_platformConfiguration->getPlatform() == eFTDI)
 			_ftdiPlatformConfiguration = static_cast<_FTDIPlatformConfiguration*>(_platformConfiguration.data());
+		else if (_platformConfiguration->getPlatform() == eFT2232H)
+			_ft2232hPlatformConfiguration = static_cast<_FT2232HPlatformConfiguration*>(_platformConfiguration.data());
 		else
 			_ft232hPlatformConfiguration = static_cast<_FT232HPlatformConfiguration*>(_platformConfiguration.data());
 
@@ -201,6 +219,11 @@ bool FTDIDevice::open()
 			if (_platformConfiguration->getPlatform() == eFTDI)
 			{
 				driveThread->setPinSets(_ftdiPlatformConfiguration->getPinSet(0));
+			}
+			else if (_platformConfiguration->getPlatform() == eFT2232H)
+			{
+				// Only channels configured as D2XX (normally B) are opened for bit-bang
+				driveThread->setPinSets(_ft2232hPlatformConfiguration->getPinSet(0));
 			}
 			else
 			{
@@ -274,6 +297,8 @@ void FTDIDevice::buildMapping()
 {
 	if (_platformConfiguration->getPlatform() == eFTDI)
 		Q_ASSERT(_ftdiPlatformConfiguration != Q_NULLPTR);
+	else if (_platformConfiguration->getPlatform() == eFT2232H)
+		Q_ASSERT(_ft2232hPlatformConfiguration != Q_NULLPTR);
 	else
 		Q_ASSERT(_ft232hPlatformConfiguration != Q_NULLPTR);
 
@@ -291,6 +316,8 @@ void FTDIDevice::buildCommandList()
 
 			if (_platformConfiguration->getPlatform() == eFTDI)
 				ftdiPinList = _ftdiPlatformConfiguration->getActivePins();
+			else if (_platformConfiguration->getPlatform() == eFT2232H)
+				ftdiPinList = _ft2232hPlatformConfiguration->getActivePins();
 			else
 				ftdiPinList = _ft232hPlatformConfiguration->getActivePins();
 

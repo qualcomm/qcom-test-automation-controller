@@ -15,6 +15,7 @@ QString debugBoardTypeToString(DebugBoardType debugBoardType)
 		case ePIC32CXAuto: result = "PIC32CXAuto"; break;
 		case eFT232H: result = "FT232H"; break;
 		case eSTM32: result = "STM32"; break;
+		case eFT2232H: result = "FT2232H"; break;
 		default:
 			break;
 	}
@@ -38,6 +39,8 @@ DebugBoardType debugBoardTypeFromString(const QString& boardString)
 		result = eFT232H;
 	else if (boardString.compare("STM32", Qt::CaseInsensitive) == 0)
 		result = eSTM32;
+	else if (boardString.compare("FT2232H", Qt::CaseInsensitive) == 0)
+		result = eFT2232H;
 
 	return result;
 }

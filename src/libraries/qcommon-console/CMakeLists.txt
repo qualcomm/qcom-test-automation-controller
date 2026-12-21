@@ -33,6 +33,7 @@ qt_add_library(${LIBRARY_NAME} STATIC
     FTDIPinSet.h
     FTDIPlatformConfiguration.cpp FTDIPlatformConfiguration.h
     FT232HPlatformConfiguration.cpp FT232HPlatformConfiguration.h
+    FT2232HPlatformConfiguration.cpp FT2232HPlatformConfiguration.h
     FrameCoder.cpp FrameCoder.h
     FramePackage.h
     Notification.h

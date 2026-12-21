@@ -105,6 +105,8 @@ private:
 	void setupHash(const QByteArray& segmentSerialNumber);
 	void setupPortName();
 	static PlatformID nameToPlatform(const QByteArray& deviceName);
+	static bool isFT2232HFamily(unsigned long deviceType);
+	static void checkFT2232HDeviceType(DebugBoardType boardType, unsigned long deviceType, const QString& description);
 
 	static void linuxTraversal();
 	static void windowsTraversal();

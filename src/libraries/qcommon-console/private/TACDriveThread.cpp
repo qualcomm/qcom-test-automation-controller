@@ -51,6 +51,7 @@ TACDriveThread* TACDriveThread::openPort
 				break;
 
 			case eFTDI:
+			case eFT2232H:	// FT2232H uses the same FTDI async bit-bang drive path (bus B as D2XX)
 				result = new TACLiteDriveThread(alpacaDevice->hash());
 				break;
 
