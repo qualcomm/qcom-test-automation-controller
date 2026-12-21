@@ -1,3 +1,6 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause
+
 Sphinx<7.0.0
 docutils<0.19
 pallets-sphinx-themes==2.1.0

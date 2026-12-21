@@ -1,5 +1,3 @@
-// Copyright (c) 2001-2021 Future Technology Devices International Limited
-// SPDX-License-Identifier: LicenseRef-FTD-Proprietary
 #ifndef __WINDOWS_TYPES__
 #define __WINDOWS_TYPES__
 

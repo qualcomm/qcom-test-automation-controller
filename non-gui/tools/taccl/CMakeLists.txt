@@ -1,4 +1,5 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause
 #
 # Standalone CMake project for the `taccl` CLI.
 # This project deliberately does NOT depend on Qt or the rest of the
