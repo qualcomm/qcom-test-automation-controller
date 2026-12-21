@@ -1,6 +1,6 @@
 /*++
 
-Copyright Â© 2001-2021 Future Technology Devices International Limited
+Copyright © 2001-2021 Future Technology Devices International Limited
 
 THIS SOFTWARE IS PROVIDED BY FUTURE TECHNOLOGY DEVICES INTERNATIONAL LIMITED "AS IS"
 AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED WARRANTIES
@@ -36,7 +36,6 @@ kernel & user mode
 
 
 --*/
-// SPDX-License-Identifier: LicenseRef-FTD-Proprietary
 
 
 #ifndef FTD2XX_H
