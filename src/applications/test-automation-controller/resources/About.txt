@@ -12,4 +12,4 @@
 <p style="-qt-paragraph-type:empty; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px; font-size:10pt;">
 <br />
 </p>
-<p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"><span style=" font-size:10pt;">QTAC debug board hardware support is through <a href="mailto:alpaca.support@qti.qualcomm.com"><span style=" text-decoration: underline; color:#0000ff;"> QTAC support list </span></a><br /><br />© 2019-2025 Qualcomm Technologies, Inc.</span></p></body></html>
+<p style=" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;"><span style=" font-size:10pt;">QTAC debug board hardware support is through <a href="mailto:alpaca.support@qti.qualcomm.com"><span style=" text-decoration: underline; color:#0000ff;"> QTAC support list </span></a><br /><br />© 2019-2026 Qualcomm Technologies, Inc.</span></p></body></html>

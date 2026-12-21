@@ -1,3 +1,6 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
 cmake_minimum_required(VERSION 3.16)
 
 # Allow standalone invocation (build_test/) or inclusion from root.

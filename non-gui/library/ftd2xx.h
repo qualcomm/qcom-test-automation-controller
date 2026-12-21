@@ -36,7 +36,6 @@ kernel & user mode
 
 
 --*/
-// SPDX-License-Identifier: LicenseRef-FTD-Proprietary
 
 
 #ifndef FTD2XX_H

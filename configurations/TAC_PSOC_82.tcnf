@@ -389,7 +389,7 @@
             "name": "Fusion",
             "ordinal": 3,
             "user_tab": true,
-            "visible": true
+            "visible": false
         }
     ],
     "usb_descriptor": "",

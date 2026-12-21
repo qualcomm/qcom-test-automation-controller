@@ -1,5 +1,5 @@
 @REM  Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
-@REM  SPDX-License-Identifier: BSD-3-Clause
+@REM  SPDX-License-Identifier: BSD-3-Clause-Clear
 
 @echo off
 setlocal EnableDelayedExpansion

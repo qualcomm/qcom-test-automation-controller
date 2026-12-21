@@ -103,7 +103,9 @@
                 "test*",
                 "docs*",
                 "ftd2xx.h",
-                "WinTypes.h"
+                "WinTypes.h",
+                "non-gui/library/ftd2xx.h",
+                "non-gui/library/WinTypes.h"
               ]
             },
             "lineCount": 60,

@@ -1,5 +1,5 @@
 # Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
-# SPDX-License-Identifier: BSD-3-Clause
+# SPDX-License-Identifier: BSD-3-Clause-Clear
 # Don't modify this file or copy it's contents to directories.
 # If you do, you run the risk of missing out on bug fixes and product updates.
 import logging
@@ -49,8 +49,7 @@ _LIBS = {
 }
 
 _THIS_FILE_PARENTS = Path(__file__).resolve().parents
-_DEV_ROOTS = [_THIS_FILE_PARENTS[3]] if len(_THIS_FILE_PARENTS) > 3 else []
-_DEV_ROOTS.append(Path.cwd())
+_REPO_ROOT = _THIS_FILE_PARENTS[3] if len(_THIS_FILE_PARENTS) > 3 else None
 
 
 def _find_lib() -> Path:
@@ -83,10 +82,10 @@ def _find_lib() -> Path:
             return lib.resolve()
 
     # 2) Local development build
-    for devRoot in _DEV_ROOTS:
-        lib = devRoot / rel
+    if _REPO_ROOT is not None:
+        lib = _REPO_ROOT / rel
         searched.append(lib)
-        if lib.exists():
+        if lib.is_file():
             lib = lib.resolve()
             os.chdir(lib.parent)
             return lib
