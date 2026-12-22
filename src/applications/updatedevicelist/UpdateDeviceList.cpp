@@ -100,7 +100,10 @@ void UpdateDeviceList::save(const QString &filePath)
 			{
 				_FT2232HPlatformConfiguration* fpc = static_cast<_FT2232HPlatformConfiguration*>(platformConfiguration.data());
 
-				usbDescriptor._pinSets[0] = fpc->getPinSet(0);
+				for (int i = 0; i < 2; i++)
+				{
+					usbDescriptor._pinSets[i] = fpc->getPinSet(i);
+				}
 			}
 
 			usbDescriptorMap[usbDescriptor._platformID] = usbDescriptor;
