@@ -63,14 +63,6 @@ _FT2232HPlatformConfiguration::_FT2232HPlatformConfiguration()
 
 void _FT2232HPlatformConfiguration::initialize()
 {
-	// FT2232H (DS_FT2232H section 4): two independent channels, A and B, each with
-	// 8 xDBUS lines (ADBUS[7:0] / BDBUS[7:0]). The chip has no channel C or D.
-	//
-	// QTAC convention for FT2232H debug boards:
-	//   Channel A = VCP  (serial port for the target console)
-	//   Channel B = D2XX (asynchronous bit-bang control lines)
-	// This matches the Linux udev rule for 0403:6010, which releases only
-	// interface 1.1 (channel B) from ftdi_sio for D2XX access.
 	_platform = eFT2232H;
 	_platformId = ALPACA_FT2232H_ID;
 
@@ -96,12 +88,240 @@ void _FT2232HPlatformConfiguration::initialize()
 		}
 	}
 
-	// Pin assignments are board specific. They are defined by the user in
-	// TAC Configuration Editor (channel B rows) and loaded from TAC_FT2232H_<id>.tcnf,
-	// so the built-in default ships with no enabled pins, quick-setting buttons or script.
-	_buttons.clear();
-	_alpacaScript.clear();
-	_scriptVariables.clear();
+	FTDIPinData pinData;
+	FTDIBusData busData;
+
+	// BBUS0
+	pinData.clear();
+	busData.clear();
+
+	pinData._chipIndex = 0;
+	pinData._bus = Bus('B');
+	pinData._chipPin= 0;
+	pinData._setPin = getSetPinIndex(pinData._chipIndex, pinData._bus, pinData._chipPin);
+	pinData._hash = FTDIPinData::makeFTDIHash(pinData._chipIndex, pinData._bus, pinData._chipPin);
+	pinData._enabled = true;
+	pinData._input = true;
+	pinData._initialValue = false;
+	pinData._inverted = false;
+	pinData._initializationPriority = -1;
+	pinData._pinLabel = "PM_RESIN_N";
+	pinData._pinCommand = "pm_resin";
+	pinData._pinTooltip = "Force PM_RESIN_N Low";
+	pinData._commandGroup = eButtonGroup;
+	pinData._tabName = "General";
+	pinData._cellLocation = QPoint(0,1);
+
+	busData._hash = FTDIBusData::makeFTDIHash(pinData._chipIndex, pinData._bus);
+	busData._chipIndex = pinData._chipIndex;
+	busData._bus = pinData._bus;
+	busData._busFunction = eBusFunctionD2XX;
+
+	_pinEntries[pinData._hash] = pinData;
+	_busFunctions[busData._hash] = busData;
+
+	// BBUS1
+	pinData.clear();
+	busData.clear();
+
+	pinData._chipIndex = 0;
+	pinData._bus = Bus('B');
+	pinData._chipPin= 1;
+	pinData._setPin = getSetPinIndex(pinData._chipIndex, pinData._bus, pinData._chipPin);
+	pinData._hash = FTDIPinData::makeFTDIHash(pinData._chipIndex, pinData._bus, pinData._chipPin);
+	pinData._enabled = true;
+	pinData._input = true;
+	pinData._initialValue = false;
+	pinData._inverted = true;
+	pinData._initializationPriority = 2;
+	pinData._pinLabel = "PM_PWR_EN";
+	pinData._pinCommand = "pm_pwr_en";
+	pinData._pinTooltip = "Enable PMIC's";
+	pinData._commandGroup = eButtonGroup;
+	pinData._tabName = "General";
+	pinData._cellLocation = QPoint(0,0);
+
+	busData._hash = FTDIBusData::makeFTDIHash(pinData._chipIndex, pinData._bus);
+	busData._chipIndex = pinData._chipIndex;
+	busData._bus = pinData._bus;
+	busData._busFunction = eBusFunctionD2XX;
+
+	_pinEntries[pinData._hash] = pinData;
+	_busFunctions[busData._hash] = busData;
+
+	// BBUS2
+	pinData.clear();
+	busData.clear();
+
+	pinData._chipIndex = 0;
+	pinData._bus = Bus('B');
+	pinData._chipPin= 2;
+	pinData._setPin = getSetPinIndex(pinData._chipIndex, pinData._bus, pinData._chipPin);
+	pinData._hash = FTDIPinData::makeFTDIHash(pinData._chipIndex, pinData._bus, pinData._chipPin);
+	pinData._enabled = true;
+	pinData._input = true;
+	pinData._initialValue = false;
+	pinData._inverted = false;
+	pinData._initializationPriority = -1;
+	pinData._pinLabel = "Pre Reg 3P3_EN";
+	pinData._pinCommand = "en_3p3";
+	pinData._pinTooltip = "Force Pre Reg 3P3_EN High";
+	pinData._commandGroup = eConnectionGroup;
+	pinData._tabName = "General";
+	pinData._cellLocation = QPoint(0,2);
+
+	busData._hash = FTDIBusData::makeFTDIHash(pinData._chipIndex, pinData._bus);
+	busData._chipIndex = pinData._chipIndex;
+	busData._bus = pinData._bus;
+	busData._busFunction = eBusFunctionD2XX;
+
+	_pinEntries[pinData._hash] = pinData;
+	_busFunctions[busData._hash] = busData;
+
+	// BBUS3
+	pinData.clear();
+	busData.clear();
+
+	pinData._chipIndex = 0;
+	pinData._bus = Bus('B');
+	pinData._chipPin= 3;
+	pinData._setPin = getSetPinIndex(pinData._chipIndex, pinData._bus, pinData._chipPin);
+	pinData._hash = FTDIPinData::makeFTDIHash(pinData._chipIndex, pinData._bus, pinData._chipPin);
+	pinData._enabled = true;
+	pinData._input = true;
+	pinData._initialValue = false;
+	pinData._inverted = false;
+	pinData._initializationPriority = -1;
+	pinData._pinLabel = "Pre Reg 4P5_EN";
+	pinData._pinCommand = "en_4p5";
+	pinData._pinTooltip = "Force Pre Reg 4P5_EN High";
+	pinData._commandGroup = eConnectionGroup;
+	pinData._tabName = "General";
+	pinData._cellLocation = QPoint(1,0);
+
+	busData._hash = FTDIBusData::makeFTDIHash(pinData._chipIndex, pinData._bus);
+	busData._chipIndex = pinData._chipIndex;
+	busData._bus = pinData._bus;
+	busData._busFunction = eBusFunctionD2XX;
+
+	_pinEntries[pinData._hash] = pinData;
+	_busFunctions[busData._hash] = busData;
+
+	// BBUS4
+	pinData.clear();
+	busData.clear();
+
+	pinData._chipIndex = 0;
+	pinData._bus = Bus('B');
+	pinData._chipPin= 4;
+	pinData._setPin = getSetPinIndex(pinData._chipIndex, pinData._bus, pinData._chipPin);
+	pinData._hash = FTDIPinData::makeFTDIHash(pinData._chipIndex, pinData._bus, pinData._chipPin);
+	pinData._enabled = true;
+	pinData._input = true;
+	pinData._initialValue = false;
+	pinData._inverted = false;
+	pinData._initializationPriority = -1;
+	pinData._pinLabel = "EXT_SHDN_N";
+	pinData._pinCommand = "ext_shdn";
+	pinData._pinTooltip = "Force EXT_SHDN_N High";
+	pinData._commandGroup = eConnectionGroup;
+	pinData._tabName = "General";
+	pinData._cellLocation = QPoint(1,1);
+
+	busData._hash = FTDIBusData::makeFTDIHash(pinData._chipIndex, pinData._bus);
+	busData._chipIndex = pinData._chipIndex;
+	busData._bus = pinData._bus;
+	busData._busFunction = eBusFunctionD2XX;
+
+	_pinEntries[pinData._hash] = pinData;
+	_busFunctions[busData._hash] = busData;
+
+	// BBUS5
+	pinData.clear();
+	busData.clear();
+
+	pinData._chipIndex = 0;
+	pinData._bus = Bus('B');
+	pinData._chipPin= 5;
+	pinData._setPin = getSetPinIndex(pinData._chipIndex, pinData._bus, pinData._chipPin);
+	pinData._hash = FTDIPinData::makeFTDIHash(pinData._chipIndex, pinData._bus, pinData._chipPin);
+	pinData._enabled = true;
+	pinData._input = true;
+	pinData._initialValue = true;
+	pinData._inverted = false;
+	pinData._initializationPriority = 1;
+	pinData._pinLabel = "FTDI_output_EN";
+	pinData._pinCommand = "TC_READY_N";
+	pinData._pinTooltip = "SW must program it to 1 to enable some output signals. False - Disables the control on some of the FTDI pins: DDBUS 0/2/4/7, CDBUS 0/2/4/7. True - Enable the control on all the FTDI pins.";
+	pinData._commandGroup = eUnknownCommandGroup;
+	pinData._tabName = "<select a group>";
+	pinData._cellLocation = QPoint(-1,-1);
+
+	busData._hash = FTDIBusData::makeFTDIHash(pinData._chipIndex, pinData._bus);
+	busData._chipIndex = pinData._chipIndex;
+	busData._bus = pinData._bus;
+	busData._busFunction = eBusFunctionD2XX;
+
+	_pinEntries[pinData._hash] = pinData;
+	_busFunctions[busData._hash] = busData;
+
+	// BBUS6
+	pinData.clear();
+	busData.clear();
+
+	pinData._chipIndex = 0;
+	pinData._bus = Bus('B');
+	pinData._chipPin= 6;
+	pinData._setPin = getSetPinIndex(pinData._chipIndex, pinData._bus, pinData._chipPin);
+	pinData._hash = FTDIPinData::makeFTDIHash(pinData._chipIndex, pinData._bus, pinData._chipPin);
+	pinData._enabled = false;
+	pinData._input = false;
+	pinData._initialValue = false;
+	pinData._inverted = false;
+	pinData._initializationPriority = -1;
+	pinData._pinLabel = "<type a label name>";
+	pinData._pinCommand = "";
+	pinData._pinTooltip = "";
+	pinData._tabName = "<select a group>";
+	pinData._cellLocation = QPoint(-1,-1);
+
+	busData._hash = FTDIBusData::makeFTDIHash(pinData._chipIndex, pinData._bus);
+	busData._chipIndex = pinData._chipIndex;
+	busData._bus = pinData._bus;
+	busData._busFunction = eBusFunctionD2XX;
+
+	_pinEntries[pinData._hash] = pinData;
+	_busFunctions[busData._hash] = busData;
+
+	// BBUS7
+	pinData.clear();
+	busData.clear();
+
+	pinData._chipIndex = 0;
+	pinData._bus = Bus('B');
+	pinData._chipPin= 7;
+	pinData._setPin = getSetPinIndex(pinData._chipIndex, pinData._bus, pinData._chipPin);
+	pinData._hash = FTDIPinData::makeFTDIHash(pinData._chipIndex, pinData._bus, pinData._chipPin);
+	pinData._enabled = false;
+	pinData._input = false;
+	pinData._initialValue = false;
+	pinData._inverted = false;
+	pinData._initializationPriority = -1;
+	pinData._pinLabel = "";
+	pinData._pinCommand = "";
+	pinData._pinTooltip = "";
+	pinData._commandGroup = eConnectionGroup;
+	pinData._tabName = "General";
+	pinData._cellLocation = QPoint(1,0);
+
+	busData._hash = FTDIBusData::makeFTDIHash(pinData._chipIndex, pinData._bus);
+	busData._chipIndex = pinData._chipIndex;
+	busData._bus = pinData._bus;
+	busData._busFunction = eBusFunctionD2XX;
+
+	_pinEntries[pinData._hash] = pinData;
+	_busFunctions[busData._hash] = busData;
+
 }
 
 _FT2232HPlatformConfiguration::~_FT2232HPlatformConfiguration()
@@ -699,15 +919,6 @@ FTDIPinSets _FT2232HPlatformConfiguration::getPinSet(const ChipIndex chipIndex)
 	FTDIBusData = getBusFunction(chipIndex, 'B');
 	if (FTDIBusData._bus == 'B' && FTDIBusData._busFunction == eBusFunctionD2XX)
 		result.setFlag(eB);
-
-	FTDIBusData = getBusFunction(chipIndex, 'C');
-	if (FTDIBusData._bus == 'C' && FTDIBusData._busFunction == eBusFunctionD2XX)
-		result.setFlag(eC);
-
-	FTDIBusData = getBusFunction(chipIndex, 'D');
-	if (FTDIBusData._bus == 'D' && FTDIBusData._busFunction == eBusFunctionD2XX)
-		result.setFlag(eD);
-
 	return result;
 }
 
@@ -768,6 +979,9 @@ bool _FT2232HPlatformConfiguration::read(QJsonObject& parentLevel)
 
 				if (pinEntry.contains(kPinNumber))
 					pinId = pinEntry[kPinNumber].toString().toInt();
+
+				if (bus != 'A' && bus != 'B')
+					continue;
 
 				FTDIPinData pinData(chipIndex, bus, pinId);
 
@@ -839,6 +1053,9 @@ bool _FT2232HPlatformConfiguration::read(QJsonObject& parentLevel)
 				if (busEntry.contains(kBusFunction))
 					busFunction = FTDIBusFunction(busEntry[kBusFunction].toInt());
 
+					if (bus != 'A' && bus != 'B')
+					continue;
+
 				FTDIBusData busData(chipIndex, bus, busFunction);
 
 				_busFunctions[busData._hash] = busData;
@@ -905,8 +1122,6 @@ PinID _FT2232HPlatformConfiguration::getSetPinIndex(const int chipIndex, const B
 	{
 	case 'A': pinIndex = 0; break;
 	case 'B': pinIndex = 8; break;
-	case 'C': pinIndex = 16; break;
-	case 'D': pinIndex = 24; break;
 	}
 
 	pinIndex += pinId;
