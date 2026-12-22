@@ -406,7 +406,6 @@ bool FTDIEditorView::read()
 		QTableWidget* chipTable = selectChipTable(0);
 		chipTable->clearContents();
 
-		// FT2232H has only channels A and B: hide the bus C/D rows (kCRow onwards)
 		for (int idx{kCRow}; idx < chipTable->rowCount(); idx++)
 			chipTable->hideRow(idx);
 
@@ -555,7 +554,6 @@ void FTDIEditorView::setupFunctionRows(ChipIndex chipIndex)
 
 		else if (_ft2232hPlatformConfiguration != Q_NULLPTR)
 		{
-			// Channel A defaults to VCP (pins greyed out), channel B to D2XX (pins editable)
 			twi = new QTableWidgetItem("A");
 			chipTable->setItem(kARow, kBusColumn, twi);
 
@@ -1034,8 +1032,6 @@ void FTDIEditorView::resetToDefault(QTableWidget* tableWidget)
 	TableCheckBox* checkBoxWidget{Q_NULLPTR};
 	TableComboBox* comboBoxWidget{Q_NULLPTR};
 
-	// The FT2232H default has no predefined pins (pin maps are user-defined), so
-	// "reset to default" for an FT2232H row is the same as clearing it.
 	if (_ft2232hPlatformConfiguration != Q_NULLPTR)
 	{
 		clearRow(tableWidget);

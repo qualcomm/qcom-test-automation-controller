@@ -168,7 +168,7 @@ void _FT2232HPlatformConfiguration::initialize()
 	pinData._pinTooltip = "Force Pre Reg 3P3_EN High";
 	pinData._commandGroup = eConnectionGroup;
 	pinData._tabName = "General";
-	pinData._cellLocation = QPoint(0,2);
+	pinData._cellLocation = QPoint(0,0);
 
 	busData._hash = FTDIBusData::makeFTDIHash(pinData._chipIndex, pinData._bus);
 	busData._chipIndex = pinData._chipIndex;
@@ -226,7 +226,7 @@ void _FT2232HPlatformConfiguration::initialize()
 	pinData._pinTooltip = "Force EXT_SHDN_N High";
 	pinData._commandGroup = eConnectionGroup;
 	pinData._tabName = "General";
-	pinData._cellLocation = QPoint(1,1);
+	pinData._cellLocation = QPoint(0,1);
 
 	busData._hash = FTDIBusData::makeFTDIHash(pinData._chipIndex, pinData._bus);
 	busData._chipIndex = pinData._chipIndex;

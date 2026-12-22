@@ -222,7 +222,6 @@ bool FTDIDevice::open()
 			}
 			else if (_platformConfiguration->getPlatform() == eFT2232H)
 			{
-				// Only channels configured as D2XX (normally B) are opened for bit-bang
 				driveThread->setPinSets(_ft2232hPlatformConfiguration->getPinSet(0));
 			}
 			else

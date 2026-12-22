@@ -6,6 +6,7 @@
 // QCommon
 #include "ConsoleApplicationEnhancements.h"
 #include "FTDIPlatformConfiguration.h"
+#include "FT2232HPlatformConfiguration.h"
 #include "PlatformConfiguration.h"
 #include "USBDescriptors.h"
 
@@ -94,6 +95,12 @@ void UpdateDeviceList::save(const QString &filePath)
 				{
 					usbDescriptor._pinSets[i] = fpc->getPinSet(i);
 				}
+			}
+			else if (usbDescriptor._debugBoardType == eFT2232H)
+			{
+				_FT2232HPlatformConfiguration* fpc = static_cast<_FT2232HPlatformConfiguration*>(platformConfiguration.data());
+
+				usbDescriptor._pinSets[0] = fpc->getPinSet(0);
 			}
 
 			usbDescriptorMap[usbDescriptor._platformID] = usbDescriptor;
