@@ -161,10 +161,6 @@ bool _FTDIChipset::open(FTDIPinSets pinsets)
 	AppCore::writeToApplicationLog(QString("Bus C : ") + (pinsets.testFlag(eC) ? "true" : "false") + "\n");
 	AppCore::writeToApplicationLog(QString("Bus D : ") + (pinsets.testFlag(eD) ? "true" : "false") + "\n");
 
-	const bool hasBusesCD{_boardType != eFT2232H};
-	if (hasBusesCD == false && (pinsets.testFlag(eC) || pinsets.testFlag(eD)))
-		AppCore::writeToApplicationLog("FT2232H has no bus C/D; ignoring request to open them\n");
-
 	if (pinsets.testFlag(eA))
 	{
 		ftStatus = FT_OpenEx(_aSerialNumber.data(), FT_OPEN_BY_SERIAL_NUMBER, &_aHandle);
@@ -197,7 +193,7 @@ bool _FTDIChipset::open(FTDIPinSets pinsets)
 		}
 	}
 
-	if (hasBusesCD && pinsets.testFlag(eC))
+	if (pinsets.testFlag(eC))
 	{
 		ftStatus = FT_OpenEx(_cSerialNumber.data(), FT_OPEN_BY_SERIAL_NUMBER, &_cHandle);
 		if (ftStatus == FT_OK)
@@ -213,7 +209,7 @@ bool _FTDIChipset::open(FTDIPinSets pinsets)
 		}
 	}
 
-	if (hasBusesCD && pinsets.testFlag(eD))
+	if (pinsets.testFlag(eD))
 	{
 		ftStatus = FT_OpenEx(_dSerialNumber.data(), FT_OPEN_BY_SERIAL_NUMBER, &_dHandle);
 		if (ftStatus == FT_OK)
@@ -418,14 +414,6 @@ bool _FTDIChipset::write
 	bool result{false};
 	void* handle{Q_NULLPTR};
 	CharBit* charBit{Q_NULLPTR};
-
-	if (_boardType == eFT2232H && pin > 15)
-	{
-		QString message = QString("FT2232H Write Failed: pin %1 is out of range (FT2232H has pins 0-15 on buses A/B)\n").arg(pin);
-		AppCore::writeToApplicationLog(message);
-		_lastError = message.toLatin1();
-		return false;
-	}
 
 	if (pin <= 7) // a
 	{

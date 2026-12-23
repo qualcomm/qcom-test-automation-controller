@@ -77,7 +77,7 @@ void PlatformContainer::initialize()
 		PlatformEntry stm32Entry(new _PlatformEntry(ALPACA_STM32_ID, eSTM32, "Arduino BugHopper V2 (Default)"));
 		_platformIds.insert(ALPACA_STM32_ID, stm32Entry);
 
-		PlatformEntry ft2232hEntry(new _PlatformEntry(ALPACA_FT2232H_ID, eFT2232H, "FT2232H Debug Board (Default)"));
+		PlatformEntry ft2232hEntry(new _PlatformEntry(ALPACA_FT2232H_ID, eFT2232H, kFT2232HUSBDescriptor));
 		ft2232hEntry->_usbDescriptor = kFT2232HUSBDescriptor;
 		ft2232hEntry->_pinSets[0].setFlag(eB);
 		_platformIds.insert(ALPACA_FT2232H_ID, ft2232hEntry);

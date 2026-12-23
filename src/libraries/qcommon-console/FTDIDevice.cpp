@@ -98,32 +98,19 @@ bool FTDIDevice::programDevice
 			if (ftStatus == FT_OK)
 			{
 				my_memcpy(descriptionBuf, sizeof(descriptionBuf), usbDescriptor, usbDescriptor.size());
-
-				bool temp;
+				const FTDIPinSets& pinSet = tacPlatformEntry._platformEntry->_pinSets[0];
 
 				if (tacPlatformEntry._platformEntry->_boardtype == eFT2232H)
 				{
-					// FT2232H uses the Rev 7 (FT2232H) extension fields of FT_PROGRAM_DATA.
-					// A channel in the pin set is driven over D2XX; otherwise it loads the VCP driver.
-					temp = tacPlatformEntry._platformEntry->_pinSets[0].testFlag(eA);
-					ftData.AIsVCP7 = temp ? 0 : 1;
-
-					temp = tacPlatformEntry._platformEntry->_pinSets[0].testFlag(eB);
-					ftData.BIsVCP7 = temp ? 0 : 1;
+					ftData.AIsVCP7 = !pinSet.testFlag(eA);
+					ftData.BIsVCP7 = !pinSet.testFlag(eB);
 				}
 				else
 				{
-					temp = tacPlatformEntry._platformEntry->_pinSets[0].testFlag(eA);
-					ftData.AIsVCP8 = temp ? 0 : 1;
-
-					temp = tacPlatformEntry._platformEntry->_pinSets[0].testFlag(eB);
-					ftData.BIsVCP8 = temp ? 0 : 1;
-
-					temp = tacPlatformEntry._platformEntry->_pinSets[0].testFlag(eC);
-					ftData.CIsVCP8 = temp ? 0 : 1;
-
-					temp = tacPlatformEntry._platformEntry->_pinSets[0].testFlag(eD);
-					ftData.DIsVCP8= temp ? 0 : 1;
+					ftData.AIsVCP8 = !pinSet.testFlag(eA);
+					ftData.BIsVCP8 = !pinSet.testFlag(eB);
+					ftData.CIsVCP8 = !pinSet.testFlag(eC);
+					ftData.DIsVCP8 = !pinSet.testFlag(eD);
 				}
 
 				ftStatus = FT_EE_Program(ftHandle, &ftData);
