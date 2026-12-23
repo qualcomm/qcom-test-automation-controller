@@ -238,7 +238,7 @@ bool USBDescriptors::read(QJsonObject& parentLevel)
 					usbDescriptor._configurationFilePath = expandPath(QString(usbDescriptor._configurationFilePath)).toLatin1();
 #endif
 
-					if (usbDescriptor._debugBoardType == eFTDI)
+					if (usbDescriptor._debugBoardType == eFTDI || usbDescriptor._debugBoardType == eFT2232H)
 					{
 						if (catalogData.contains(kChip1BusSet))
 							usbDescriptor._pinSets[0] = static_cast<FTDIPinSet>(catalogData[kChip1BusSet].toInt());
@@ -280,7 +280,7 @@ void USBDescriptors::write(QJsonObject& parentLevel)
 		usbDescriptorObject[kRevisionNumber] = static_cast<int>(usbDescriptor._revision);
 		usbDescriptorObject[kConfigFilePath] = QString(usbDescriptor._configurationFilePath);
 
-		if (usbDescriptor._debugBoardType == eFTDI)
+		if (usbDescriptor._debugBoardType == eFTDI || usbDescriptor._debugBoardType == eFT2232H)
 		{
 			usbDescriptorObject[kChip1BusSet] = static_cast<int>(usbDescriptor._pinSets[0]);
 			usbDescriptorObject[kChip2BusSet] = static_cast<int>(usbDescriptor._pinSets[1]);

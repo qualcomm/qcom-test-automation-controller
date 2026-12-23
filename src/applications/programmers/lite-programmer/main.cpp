@@ -21,6 +21,10 @@ void listDevices()
 
 	_AlpacaDevice::getAlpacaDevices(alpacaDevices, eFTDI);
 
+	AlpacaDevices ft2232hDevices;
+	_AlpacaDevice::getAlpacaDevices(ft2232hDevices, eFT2232H);
+	alpacaDevices.append(ft2232hDevices);
+
 	auto deviceCount = alpacaDevices.count();
 	if (deviceCount > 0)
 	{
@@ -46,6 +50,7 @@ void listPlatforms()
 {
 	PlatformContainer::initialize();
 	PlatformIDList platformIDs = PlatformContainer::getDebugBoardsOfType(eFTDI);
+	platformIDs.append(PlatformContainer::getDebugBoardsOfType(eFT2232H));
 
 	cout << "Platforms" << endl;
 	for (const auto& platformID: platformIDs)
@@ -70,8 +75,11 @@ bool programDevice
 		if (platformID != 0)
 		{
 			AlpacaDevices alpacaDevices;
+			
+			PlatformContainer::initialize();
+			DebugBoardType boardType = PlatformContainer::getDebugBoardType(platformID);
 
-			_AlpacaDevice::getAlpacaDevices(alpacaDevices, eFTDI);
+			_AlpacaDevice::getAlpacaDevices(alpacaDevices, boardType);
 
 			auto deviceCount = alpacaDevices.count();
 			if (deviceCount > 0)

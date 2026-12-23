@@ -17,6 +17,7 @@ enum DebugBoardType
 	ePIC32CXAuto,
 	eFT232H,
 	eSTM32,
+	eFT2232H,	// FTDI FT2232H dual-channel board (A = VCP, B = D2XX). Appended so stored values (devicelist.json) keep their meaning.
 };
 
 enum PSOCVariant

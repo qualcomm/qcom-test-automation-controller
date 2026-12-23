@@ -383,6 +383,7 @@ void DeviceCatalog::invokeProgrammer(const DebugBoardType type)
 			invokePSOCProgrammer(_currentSerialNumber, _currentPlatformId);
 			break;
 		case eFTDI:
+		case eFT2232H:
 			invokeLiteProgrammer(_currentSerialNumber, _currentPlatformId);
 			break;
 		case eUnknownDebugBoard:
@@ -595,6 +596,10 @@ void DeviceCatalog::on__programBtn_clicked()
 				{
 				case eFTDI:
 					deviceSelectionDialog(eFTDI);
+					break;
+
+				case eFT2232H:
+					deviceSelectionDialog(eFT2232H);
 					break;
 
 				case ePSOC:

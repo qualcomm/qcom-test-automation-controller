@@ -129,7 +129,7 @@ QByteArray _FTDIChipset::normalizeSerialNumber(DebugBoardType boardType, const Q
 {
 	QByteArray serialNumber{segmentSerialNumber};
 
-	if (boardType == eFTDI)
+	if (boardType == eFTDI || boardType == eFT2232H)
 	{
 		serialNumber = serialNumber.remove(serialNumber.length() - 1, 1);
 	}
@@ -143,7 +143,7 @@ bool _FTDIChipset::open(FTDIPinSets pinsets)
 	quint8 mask;
 	quint8 mode;
 
-	if (_boardType == eFTDI)
+	if (_boardType == eFTDI || _boardType == eFT2232H)
 	{
 		mask = 0xff;
 		mode = FT_BITMODE_ASYNC_BITBANG;

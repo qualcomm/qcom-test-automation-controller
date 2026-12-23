@@ -205,6 +205,7 @@ void ConfigWindow::populateFields()
 
 	case eFTDI:
 	case eFT232H:
+	case eFT2232H:
 		_editorView = new FTDIEditorView(_editorFrame);
 
 		_usbDescriptorLabel->setEnabled(true);
@@ -686,7 +687,7 @@ bool ConfigWindow::save()
 
 			result = true;
 
-			if (_platformConfiguration->getPlatform() == eFTDI)
+			if (_platformConfiguration->getPlatform() == eFTDI || _platformConfiguration->getPlatform() == eFT2232H)
 				_nwgt->insertNotification("Add the USB Descriptor String to the BRF document of the platform. This will help the hardware get programmed in the factory");
 		}
 	}

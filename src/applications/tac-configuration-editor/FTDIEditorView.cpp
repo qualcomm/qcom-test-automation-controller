@@ -76,6 +76,8 @@ void FTDIEditorView::setPlatformConfiguration
 
 		if (platformConfiguration->getPlatform() == eFTDI)
 			_ftdiPlatformConfiguration = static_cast<_FTDIPlatformConfiguration*>(platformConfiguration.data());
+		else if (platformConfiguration->getPlatform() == eFT2232H)
+			_ft2232hPlatformConfiguration = static_cast<_FT2232HPlatformConfiguration*>(platformConfiguration.data());
 		else
 			_ft232hPlatformConfiguration = static_cast<_FT232HPlatformConfiguration*>(platformConfiguration.data());
 
@@ -97,6 +99,11 @@ void FTDIEditorView::resetPlatform()
 		// clear your ui
 		read();
 	}
+	else if (_ft2232hPlatformConfiguration != Q_NULLPTR)
+	{
+		// clear your ui
+		read();
+	}
 }
 
 void FTDIEditorView::onBusFunctionChanged(const QString &text)
@@ -112,6 +119,8 @@ void FTDIEditorView::onBusFunctionChanged(const QString &text)
 
 		else if (_ft232hPlatformConfiguration != Q_NULLPTR)
 			_ft232hPlatformConfiguration->setBusFunction(hash, FTDIBusData::fromString(text));
+		else if (_ft2232hPlatformConfiguration != Q_NULLPTR)
+			_ft2232hPlatformConfiguration->setBusFunction(hash, FTDIBusData::fromString(text));
 
 		if (comboBox->currentText().compare(FTDIBusData::toString(eBusFunctionVCP)) == 0 || comboBox->currentText().compare(FTDIBusData::toString(eBusFunctionUnknown)) == 0)
 		{
@@ -136,6 +145,8 @@ void FTDIEditorView::onEnableCheckChanged(bool newState)
 
 		else if (_ft232hPlatformConfiguration != Q_NULLPTR)
 			_ft232hPlatformConfiguration->setPinEnableState(hash, newState);
+		else if (_ft2232hPlatformConfiguration != Q_NULLPTR)
+			_ft2232hPlatformConfiguration->setPinEnableState(hash, newState);
 	}
 }
 
@@ -151,6 +162,8 @@ void FTDIEditorView::onInputCheckChanged(bool newState)
 
 		else if (_ft232hPlatformConfiguration != Q_NULLPTR)
 			_ft232hPlatformConfiguration->setPinInputState(hash, newState);
+		else if (_ft2232hPlatformConfiguration != Q_NULLPTR)
+			_ft2232hPlatformConfiguration->setPinInputState(hash, newState);
 	}
 }
 
@@ -166,6 +179,8 @@ void FTDIEditorView::onInitialPinValueChanged(bool newState)
 
 		else if (_ft232hPlatformConfiguration != Q_NULLPTR)
 			_ft232hPlatformConfiguration->setInitialPinValue(hash, newState);
+		else if (_ft2232hPlatformConfiguration != Q_NULLPTR)
+			_ft2232hPlatformConfiguration->setInitialPinValue(hash, newState);
 	}
 }
 
@@ -181,6 +196,8 @@ void FTDIEditorView::onInvertCheckChanged(bool newState)
 
 		else if (_ft232hPlatformConfiguration != Q_NULLPTR)
 			_ft232hPlatformConfiguration->setPinInvertedState(hash, newState);
+		else if (_ft2232hPlatformConfiguration != Q_NULLPTR)
+			_ft2232hPlatformConfiguration->setPinInvertedState(hash, newState);
 	}
 }
 
@@ -198,6 +215,8 @@ void FTDIEditorView::onGroupChanged(QString newText)
 
 			else if (_ft232hPlatformConfiguration != Q_NULLPTR)
 				_ft232hPlatformConfiguration->setPinGroup(hash, CommandGroup::fromString(newText));
+			else if (_ft2232hPlatformConfiguration != Q_NULLPTR)
+				_ft2232hPlatformConfiguration->setPinGroup(hash, CommandGroup::fromString(newText));
 		}
 		catch (const PlatformConfigurationException& e)
 		{
@@ -218,6 +237,8 @@ void FTDIEditorView::onTabsChanged(QString newText)
 
 		else if (_ft232hPlatformConfiguration != Q_NULLPTR)
 			_ft232hPlatformConfiguration->setTabName(hash, newText);
+		else if (_ft2232hPlatformConfiguration != Q_NULLPTR)
+			_ft2232hPlatformConfiguration->setTabName(hash, newText);
 	}
 }
 
@@ -234,6 +255,8 @@ void FTDIEditorView::onTableItemChanged(QTableWidgetItem* twi)
 				_ftdiPlatformConfiguration->setPinInitializationPriority(hash, itemText.toInt());
 			else if (_ft232hPlatformConfiguration != Q_NULLPTR)
 				_ft232hPlatformConfiguration->setPinInitializationPriority(hash, itemText.toInt());
+			else if (_ft2232hPlatformConfiguration != Q_NULLPTR)
+				_ft2232hPlatformConfiguration->setPinInitializationPriority(hash, itemText.toInt());
 			break;
 
 		case kPinLabelColumn:
@@ -241,6 +264,8 @@ void FTDIEditorView::onTableItemChanged(QTableWidgetItem* twi)
 				_ftdiPlatformConfiguration->setPinLabel(hash, sanitizeText(itemText));
 			else if (_ft232hPlatformConfiguration != Q_NULLPTR)
 				_ft232hPlatformConfiguration->setPinLabel(hash, sanitizeText(itemText));
+			else if (_ft2232hPlatformConfiguration != Q_NULLPTR)
+				_ft2232hPlatformConfiguration->setPinLabel(hash, sanitizeText(itemText));
 			break;
 
 		case kPinTooltipColumn:
@@ -248,6 +273,8 @@ void FTDIEditorView::onTableItemChanged(QTableWidgetItem* twi)
 				_ftdiPlatformConfiguration->setPinTooltip(hash, sanitizeText(itemText));
 			else if (_ft232hPlatformConfiguration != Q_NULLPTR)
 				_ft232hPlatformConfiguration->setPinTooltip(hash, sanitizeText(itemText));
+			else if (_ft2232hPlatformConfiguration != Q_NULLPTR)
+				_ft2232hPlatformConfiguration->setPinTooltip(hash, sanitizeText(itemText));
 			break;
 
 		case kPinCommandColumn:
@@ -255,6 +282,8 @@ void FTDIEditorView::onTableItemChanged(QTableWidgetItem* twi)
 				_ftdiPlatformConfiguration->setPinCommand(hash, sanitizeText(itemText));
 			else if (_ft232hPlatformConfiguration != Q_NULLPTR)
 				_ft232hPlatformConfiguration->setPinCommand(hash, sanitizeText(itemText));
+			else if (_ft2232hPlatformConfiguration != Q_NULLPTR)
+				_ft2232hPlatformConfiguration->setPinCommand(hash, sanitizeText(itemText));
 			break;
 
 		case kCellLocationColumn:
@@ -280,12 +309,16 @@ void FTDIEditorView::onTableItemChanged(QTableWidgetItem* twi)
 								_ftdiPlatformConfiguration->setPinCellLocation(hash, QPoint(-1,-1));
 							else if (_ft232hPlatformConfiguration != Q_NULLPTR)
 								_ft232hPlatformConfiguration->setPinCellLocation(hash, QPoint(-1,-1));
+							else if (_ft2232hPlatformConfiguration != Q_NULLPTR)
+								_ft2232hPlatformConfiguration->setPinCellLocation(hash, QPoint(-1,-1));
 						}
 						else
 							if (_ftdiPlatformConfiguration != Q_NULLPTR)
 								_ftdiPlatformConfiguration->setPinCellLocation(hash, QPoint(row, col));
 							else if (_ft232hPlatformConfiguration != Q_NULLPTR)
 								_ft232hPlatformConfiguration->setPinCellLocation(hash, QPoint(row, col));
+							else if (_ft2232hPlatformConfiguration != Q_NULLPTR)
+								_ft2232hPlatformConfiguration->setPinCellLocation(hash, QPoint(row, col));
 					}
 					else
 					{
@@ -294,6 +327,8 @@ void FTDIEditorView::onTableItemChanged(QTableWidgetItem* twi)
 							_ftdiPlatformConfiguration->setPinCellLocation(hash, QPoint(-1,-1));
 						else if (_ft232hPlatformConfiguration != Q_NULLPTR)
 							_ft232hPlatformConfiguration->setPinCellLocation(hash, QPoint(-1,-1));
+						else if (_ft2232hPlatformConfiguration != Q_NULLPTR)
+							_ft2232hPlatformConfiguration->setPinCellLocation(hash, QPoint(-1,-1));
 					}
 				}
 				else
@@ -304,6 +339,8 @@ void FTDIEditorView::onTableItemChanged(QTableWidgetItem* twi)
 						_ftdiPlatformConfiguration->setPinCellLocation(hash, QPoint(-1,-1));
 					else if (_ft232hPlatformConfiguration != Q_NULLPTR)
 						_ft232hPlatformConfiguration->setPinCellLocation(hash, QPoint(-1,-1));
+					else if (_ft2232hPlatformConfiguration != Q_NULLPTR)
+						_ft2232hPlatformConfiguration->setPinCellLocation(hash, QPoint(-1,-1));
 				}
 			}
 			else
@@ -313,6 +350,8 @@ void FTDIEditorView::onTableItemChanged(QTableWidgetItem* twi)
 					_ftdiPlatformConfiguration->setPinCellLocation(hash, QPoint(-1,-1));
 				else if (_ft232hPlatformConfiguration != Q_NULLPTR)
 					_ft232hPlatformConfiguration->setPinCellLocation(hash, QPoint(-1,-1));
+				else if (_ft2232hPlatformConfiguration != Q_NULLPTR)
+					_ft2232hPlatformConfiguration->setPinCellLocation(hash, QPoint(-1,-1));
 			}
 			break;
 		}
@@ -358,6 +397,20 @@ bool FTDIEditorView::read()
 
 		setupPinRows(0, 'C');
 		setupPinRows(0, 'D');
+
+		setupFunctionRows(0);
+		setupDelegates(0);
+	}
+	else if (_ft2232hPlatformConfiguration != Q_NULLPTR)
+	{
+		QTableWidget* chipTable = selectChipTable(0);
+		chipTable->clearContents();
+
+		for (int idx{kCRow}; idx < chipTable->rowCount(); idx++)
+			chipTable->hideRow(idx);
+
+		setupPinRows(0, 'A');
+		setupPinRows(0, 'B');
 
 		setupFunctionRows(0);
 		setupDelegates(0);
@@ -498,6 +551,37 @@ void FTDIEditorView::setupFunctionRows(ChipIndex chipIndex)
 
 			updateBusState(chipIndex, busFunction._hash, busFunction._busFunction != eBusFunctionVCP);
 		}
+
+		else if (_ft2232hPlatformConfiguration != Q_NULLPTR)
+		{
+			twi = new QTableWidgetItem("A");
+			chipTable->setItem(kARow, kBusColumn, twi);
+
+			busFunction = _ft2232hPlatformConfiguration->getBusFunction(chipIndex, Bus('A'));
+			tableComboBox = new TableComboBox(chipTable);
+			busFunctionString = FTDIBusData::toString(busFunction._busFunction);
+			tableComboBox->setupItems(gComboBoxItems, busFunctionString);
+			tableComboBox->setProperty(kHash, busFunction._hash);
+			tableComboBox->setProperty(kChipIndex, chipIndex);
+			connect(tableComboBox, SIGNAL(currentTextChanged(QString)), this, SLOT(onBusFunctionChanged(QString)));
+			chipTable->setCellWidget(kARow, kFunctionColumn, tableComboBox);
+
+			updateBusState(chipIndex, busFunction._hash, busFunction._busFunction != eBusFunctionVCP);
+
+			twi = new QTableWidgetItem("B");
+			chipTable->setItem(kBRow, kBusColumn, twi);
+
+			busFunction = _ft2232hPlatformConfiguration->getBusFunction(chipIndex, Bus('B'));
+			tableComboBox = new TableComboBox(chipTable);
+			busFunctionString = FTDIBusData::toString(busFunction._busFunction);
+			tableComboBox->setupItems(gComboBoxItems, busFunctionString);
+			tableComboBox->setProperty(kHash, busFunction._hash);
+			tableComboBox->setProperty(kChipIndex, chipIndex);
+			connect(tableComboBox, SIGNAL(currentTextChanged(QString)), this, SLOT(onBusFunctionChanged(QString)));
+			chipTable->setCellWidget(kBRow, kFunctionColumn, tableComboBox);
+
+			updateBusState(chipIndex, busFunction._hash, busFunction._busFunction != eBusFunctionVCP);
+		}
 	}
 }
 
@@ -545,7 +629,9 @@ void FTDIEditorView::setupPinRows(ChipIndex chipIndex, const Bus& bus)
 				FTDIPinData pinData;
 				if (_ftdiPlatformConfiguration != Q_NULLPTR)
 					pinData =_ftdiPlatformConfiguration->getPinData(chipIndex, bus, pinId);
-				else
+				else if (_ft2232hPlatformConfiguration != Q_NULLPTR)
+					pinData = _ft2232hPlatformConfiguration->getPinData(0, bus, pinId);
+				else if (_ft232hPlatformConfiguration != Q_NULLPTR)
 					pinData = _ft232hPlatformConfiguration->getPinData(0, bus, pinId);
 
 				if (pinData._hash != 0)
@@ -945,6 +1031,16 @@ void FTDIEditorView::resetToDefault(QTableWidget* tableWidget)
 	QTableWidgetItem* twi{Q_NULLPTR};
 	TableCheckBox* checkBoxWidget{Q_NULLPTR};
 	TableComboBox* comboBoxWidget{Q_NULLPTR};
+
+	if (_ft2232hPlatformConfiguration != Q_NULLPTR)
+	{
+		clearRow(tableWidget);
+		return;
+	}
+
+	// The defaults below come from the FT4232H configuration only
+	if (_ftdiPlatformConfiguration == Q_NULLPTR)
+		return;
 
 	_FTDIPlatformConfiguration ftdiConfig(_ftdiPlatformConfiguration->getChipCount());
 	for (auto& pinData : ftdiConfig.getPins())
