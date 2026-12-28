@@ -24,14 +24,6 @@
     ],
     "buttons": [
         {
-            "cellLocation": "1,0",
-            "command": "bootToSecondaryEDL",
-            "command_group": 4,
-            "name": "Boot to Sec EDL",
-            "tab": "General",
-            "tooltip": "Boots the device to Secondary emergency download"
-        },
-        {
             "cellLocation": "1,1",
             "command": "bootToEDL",
             "command_group": 4,
@@ -106,7 +98,7 @@
             "initial_value": false,
             "input": false,
             "inverted": false,
-            "name": "Force PS_HOLD High",
+            "name": "Force PS Hold High",
             "pin_number": "0",
             "priority": -1,
             "run_priority": "0,0"
@@ -114,7 +106,7 @@
         {
             "bus": "D",
             "chip_index": 0,
-            "command": "sedl",
+            "command": "usbboot",
             "command_group": 3,
             "enabled": true,
             "group": "General",
@@ -122,7 +114,7 @@
             "initial_value": false,
             "input": false,
             "inverted": false,
-            "name": "USB_PCIE_SWITCH",
+            "name": "USB PCIe Switch",
             "pin_number": "0",
             "priority": -1,
             "run_priority": "0,1"
@@ -378,7 +370,7 @@
             "initial_value": false,
             "input": false,
             "inverted": false,
-            "name": "PCIE_HOST_BYPASS",
+            "name": "PCIe Host Bypass",
             "pin_number": "4",
             "priority": -1,
             "run_priority": "1,0"
@@ -442,7 +434,7 @@
             "initial_value": false,
             "input": false,
             "inverted": false,
-            "name": "FORCE_USB_BOOT",
+            "name": "Force USB Boot",
             "pin_number": "5",
             "priority": -1,
             "run_priority": "2,0"
@@ -506,7 +498,7 @@
             "initial_value": true,
             "input": false,
             "inverted": false,
-            "name": "FTDI_OUTPUT EN",
+            "name": "FTDI Output Enable",
             "pin_number": "6",
             "priority": 1,
             "run_priority": "-1,-1"
@@ -554,7 +546,7 @@
             "initial_value": false,
             "input": false,
             "inverted": false,
-            "name": "TC_READY",
+            "name": "TC Ready",
             "pin_number": "7",
             "priority": -1,
             "run_priority": "2,0"
@@ -579,7 +571,17 @@
     "platform_id": 25,
     "platform_type": "FTDI",
     "reset_enabled": false,
-    "script": "def powerOffTheDevice() \n\tlogComment ====== powerOffTheDevice sequence start ======\n\n\tbattery 1\n\tusb0 1\n\n\tlogComment ====== powerOffTheDevice sequence finish ======\n\ndef powerOnTheDevice()\n\tlogComment ====== powerOnTheDevice sequence start ======\n\n\tdelay 500\n\tbattery 0\n\tdelay 900\n\tusb0 0\n\tdelay 30\n\n\tlogComment ====== powerOnTheDevice sequence finish ======\n\ndef powerOff()\n\tlogComment ====== powerOff start ======\n\n\tpowerOffTheDevice\n\tvoldn 0\n\tpedl 0\n\tlogComment ====== powerOff finish ======\n\ndef powerOn()\n\tlogComment ====== powerOn start ======\n\n\tpowerOff\n\tpowerOnTheDevice\n\tdelay 800\n\tlogComment ====== powerOn finish ======\n\ndef bootToEDL()\n\tlogComment ====== bootToEDL start ======\n\n\tpowerOffTheDevice\n\tvoldn 0\n\n\tpedl 1\n\n\tpowerOnTheDevice\n\n\tdelay 1300\n\t\n\n\tpedl 0\n\n\tlogComment ====== bootToEDL finish ======\n\ndef bootToSecondaryEDL()\n\tlogComment ====== bootToSecondaryEDL start ======\n\n\tpowerOffTheDevice\n\n\tvoldn 0\n\n\tsedl 1\n\n\tpowerOnTheDevice\n\n\tdelay 800\n\tdelay 1300\n\n\tsedl 0\n\n\tlogComment ====== bootToSecondaryEDL finish ======\n\n\n",
+    "script": "def powerOffTheDevice() \n\tlogComment ====== powerOffTheDevice sequence start ======\n\n\tbattery 1\n\tusb0 1\n\n\tlogComment ====== powerOffTheDevice sequence finish ======\n\ndef powerOnTheDevice()\n\tlogComment ====== powerOnTheDevice sequence start ======\n\n\tdelay 500\n\tbattery 0\n\tdelay 900\n\tusb0 0\n\tdelay 30\n\n\tlogComment ====== powerOnTheDevice sequence finish ======\n\ndef powerOff()\n\tlogComment ====== powerOff start ======\n\n\tpowerOffTheDevice\n\tvoldn 0\n\tpedl 0\n\tlogComment ====== powerOff finish ======\n\ndef powerOn()\n\tlogComment ====== powerOn start ======\n\n\tpowerOff\n\tpowerOnTheDevice\n\tdelay 800\n\tlogComment ====== powerOn finish ======\n\ndef bootToEDL()\n\tlogComment ====== bootToEDL start ======\n\n\tpowerOffTheDevice\n\tvoldn 0\n\n\tpedl 1\n\n\tpowerOnTheDevice\n\n\tdelay $edl\n\t\n\n\tpedl 0\n\n\tlogComment ====== bootToEDL finish ======\n",
+    "variables": [
+        {
+            "cellLocation": "0,0",
+            "default_value": "1300",
+            "label": "EDL timing (ms)",
+            "name": "edl",
+            "tooltip": "Configurable Boot to EDL timing in milliseconds",
+            "type": 1
+        }
+    ],
     "tabs": [
         {
             "configurable": true,

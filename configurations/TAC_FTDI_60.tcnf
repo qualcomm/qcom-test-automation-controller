@@ -99,7 +99,7 @@
             "initial_value": false,
             "input": false,
             "inverted": false,
-            "name": "Force PS_HOLD High",
+            "name": "Force PS Hold High",
             "pin_number": "0",
             "priority": 0,
             "run_priority": "0,2"
@@ -547,7 +547,7 @@
             "initial_value": false,
             "input": false,
             "inverted": false,
-            "name": "Secondary PM_RESIN_N_SEC",
+            "name": "Secondary PM Resin N",
             "pin_number": "7",
             "priority": -1,
             "run_priority": "0,1"

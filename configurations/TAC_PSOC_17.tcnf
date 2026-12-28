@@ -93,7 +93,7 @@
             "initial_value": false,
             "initialization_priority": -1,
             "inverted": false,
-            "name": "MODE_0",
+            "name": "Mode 0",
             "pin_number": "18",
             "run_priority": "0,1",
             "tab_name": "General"
@@ -107,7 +107,7 @@
             "initial_value": false,
             "initialization_priority": -1,
             "inverted": false,
-            "name": "MODE_1",
+            "name": "Mode 1",
             "pin_number": "19",
             "run_priority": "1,0",
             "tab_name": "General"
@@ -149,7 +149,7 @@
             "initial_value": false,
             "initialization_priority": -1,
             "inverted": false,
-            "name": "USB2_DISC",
+            "name": "USB2 Disconnect",
             "pin_number": "30",
             "run_priority": "1,2",
             "tab_name": "General"
@@ -163,7 +163,7 @@
             "initial_value": false,
             "initialization_priority": -1,
             "inverted": false,
-            "name": "SS_FORCE_EDL",
+            "name": "SS Force EDL",
             "pin_number": "31",
             "run_priority": "1,1",
             "tab_name": "General"
@@ -191,7 +191,7 @@
             "initial_value": false,
             "initialization_priority": 2,
             "inverted": true,
-            "name": "USB1_DISC",
+            "name": "USB1 Disconnect",
             "pin_number": "36",
             "run_priority": "0,2",
             "tab_name": "General"
@@ -219,7 +219,7 @@
             "initial_value": false,
             "initialization_priority": -1,
             "inverted": false,
-            "name": "Force MD PS_HOLD High",
+            "name": "Force MD PS Hold High",
             "pin_number": "38",
             "run_priority": "0,0",
             "tab_name": "General"
@@ -233,7 +233,7 @@
             "initial_value": false,
             "initialization_priority": -1,
             "inverted": false,
-            "name": "SS_PS_HOLD",
+            "name": "SS PS Hold",
             "pin_number": "39",
             "run_priority": "2,0",
             "tab_name": "General"
@@ -275,7 +275,7 @@
             "initial_value": false,
             "initialization_priority": -1,
             "inverted": false,
-            "name": "PWR_KPD",
+            "name": "Power Keypad",
             "pin_number": "50",
             "run_priority": "0,0",
             "tab_name": "General"
@@ -303,7 +303,7 @@
             "initial_value": false,
             "initialization_priority": 2,
             "inverted": true,
-            "name": "PWR_OFF",
+            "name": "Battery Power",
             "pin_number": "53",
             "run_priority": "0,0",
             "tab_name": "General"
@@ -331,7 +331,7 @@
             "initial_value": false,
             "initialization_priority": 2,
             "inverted": true,
-            "name": "USB0_DISC",
+            "name": "USB0 Disconnect",
             "pin_number": "55",
             "run_priority": "0,1",
             "tab_name": "General"
@@ -340,7 +340,7 @@
     "platform_id": 17,
     "platform_type": "PSOC",
     "reset_enabled": false,
-    "script": "def powerOff() \n\tlogComment ====== powerOffTheDevice sequence start ======\n\n\tbattery 1\n\n\tlogComment ====== powerOffTheDevice sequence finish ======\n\n\ndef powerOn()\n\tlogComment ====== powerOnTheDevice sequence start ======\n\n\tbattery 0\n\n\tlogComment ====== powerOnTheDevice sequence finish ======\n\n\ndef reset()\n\tlogComment ====== reset start ======\n\n\tpowerOff\n\tdelay 1500\n\tpowerOn\n\n\tlogComment ====== reset finish ======\n\n\ndef bootToEDL()\n\tlogComment ====== s1_md_sail_edl start ======\n\n\tpowerOff\n\tpedl 1\n\tsdcard 1\n\tdelay 1500\n\tpowerOn\n\tdelay 5000\n\tdelay $Optional_GPIO_Hold_Time\n\tpedl 0\n\tsdcard 0\n\n\tlogComment ======  s1_md_sail_edl finish ======\n\n\ndef bootToUEFI()\n\tlogComment ====== s1_uefi start ======\n\n\treset\n\tvolup 1\n\tdelay 1000\n\tpkey 1\n\tvoldn 0\n\tpedl 0\n\tdelay 8000\n\tdelay $Optional_GPIO_Hold_Time\n\tpkey 0\n\tvolup 0\n\tdelay 12\n\tpkey 1\n\tvolup 1\n\tpkey 0\n\tvolup 0 \n\n\tlogComment ======s1_uefi finish ======\n\n\ndef bootToFastboot()\n\tlogComment ====== s1_fastboot start ======\n\n\tpowerOff\n\tvoldn 1\n\tdelay 1500\n\tpowerOn\n\tdelay 8000\n\tdelay $Optional_GPIO_Hold_Time\n\tvoldn 0\n\n\tlogComment ====== s1_fastboot finish ======\n",
+    "script": "def powerOff() \n\tlogComment ====== powerOffTheDevice sequence start ======\n\n\tbattery 1\n\n\tlogComment ====== powerOffTheDevice sequence finish ======\n\n\ndef powerOn()\n\tlogComment ====== powerOnTheDevice sequence start ======\n\n\tbattery 0\n\n\tlogComment ====== powerOnTheDevice sequence finish ======\n\n\ndef reset()\n\tlogComment ====== reset start ======\n\n\tpowerOff\n\tdelay 1500\n\tpowerOn\n\n\tlogComment ====== reset finish ======\n\n\ndef bootToEDL()\n\tlogComment ====== s1_md_sail_edl start ======\n\n\tpowerOff\n\tpedl 1\n\tsdcard 1\n\tdelay 1500\n\tpowerOn\n\tdelay 5000\n\tdelay $gpioHoldTime\n\tpedl 0\n\tsdcard 0\n\n\tlogComment ======  s1_md_sail_edl finish ======\n\n\ndef bootToUEFI()\n\tlogComment ====== s1_uefi start ======\n\n\treset\n\tvolup 1\n\tdelay 1000\n\tpkey 1\n\tvoldn 0\n\tpedl 0\n\tdelay 8000\n\tdelay $gpioHoldTime\n\tpkey 0\n\tvolup 0\n\tdelay 12\n\tpkey 1\n\tvolup 1\n\tpkey 0\n\tvolup 0 \n\n\tlogComment ======s1_uefi finish ======\n\n\ndef bootToFastboot()\n\tlogComment ====== s1_fastboot start ======\n\n\tpowerOff\n\tvoldn 1\n\tdelay 1500\n\tpowerOn\n\tdelay 8000\n\tdelay $gpioHoldTime\n\tvoldn 0\n\n\tlogComment ====== s1_fastboot finish ======\n",
     "supportedFirmwareVer": [
         15
     ],
@@ -376,7 +376,7 @@
             "cellLocation": "0,0",
             "default_value": "0",
             "label": "Hold GPIOs longer for boot(ms)",
-            "name": "Optional_GPIO_Hold_Time",
+            "name": "gpioHoldTime",
             "tooltip": "Add optional hold for bootup",
             "type": 1
         }

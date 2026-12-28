@@ -301,7 +301,7 @@
             "enabled": true,
             "help_hint": "Fastboot SS",
             "inverted": false,
-            "name": "SS_MD Fastboot",
+            "name": "SS MD Fastboot",
             "pin_number": 116,
             "run_priority": "2,2",
             "tab_name": "General"

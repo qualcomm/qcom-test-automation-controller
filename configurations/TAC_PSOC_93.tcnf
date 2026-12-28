@@ -171,7 +171,7 @@
             "initial_value": false,
             "initialization_priority": -1,
             "inverted": false,
-            "name": "Secondary PM_RESIN_N",
+            "name": "Secondary PM Resin N",
             "pin_number": "31",
             "run_priority": "0,1",
             "tab_name": "General"
@@ -185,7 +185,7 @@
             "initial_value": false,
             "initialization_priority": -1,
             "inverted": false,
-            "name": "MODE_0",
+            "name": "Mode 0",
             "pin_number": "34",
             "run_priority": "1,3",
             "tab_name": "General"
@@ -213,7 +213,7 @@
             "initial_value": false,
             "initialization_priority": -1,
             "inverted": false,
-            "name": "PS_HOLD",
+            "name": "PS Hold",
             "pin_number": "37",
             "run_priority": "1,2",
             "tab_name": "General"
@@ -269,7 +269,7 @@
             "initial_value": false,
             "initialization_priority": -1,
             "inverted": false,
-            "name": "RTSS PS_HOLD",
+            "name": "RTSS PS Hold",
             "pin_number": "47",
             "run_priority": "2,2",
             "tab_name": "General"
@@ -311,7 +311,7 @@
             "initial_value": false,
             "initialization_priority": -1,
             "inverted": false,
-            "name": "PMA_KPD_PWR",
+            "name": "PMA Keypad Power",
             "pin_number": "50",
             "run_priority": "2,4",
             "tab_name": "General"
@@ -325,7 +325,7 @@
             "initial_value": false,
             "initialization_priority": -1,
             "inverted": false,
-            "name": "MODE_1",
+            "name": "Mode 1",
             "pin_number": "51",
             "run_priority": "2,3",
             "tab_name": "General"
@@ -376,7 +376,7 @@
     "platform_id": 93,
     "platform_type": "PSOC",
     "reset_enabled": false,
-    "script": "def powerOff() \nlogComment ====== powerOffTheDevice sequence start ======\n \nbattery 1\n \nlogComment ====== powerOffTheDevice sequence finish ======\n \n \ndef powerOn()\nlogComment ====== powerOnTheDevice sequence start ======\n \nbattery 0\n \nlogComment ====== powerOnTheDevice sequence finish ======\n \n \ndef reset()\nlogComment ====== reset start ======\n \npowerOff\ndelay 1500\npowerOn\n \nlogComment ====== reset finish ======\n \n \ndef bootToEDL()\nlogComment ====== s1_md_sail_edl start ======\n \npowerOff\npedl 1\n                          sedl 1\ndelay 1500\npowerOn\ndelay 5000\ndelay $Optional_GPIO_Hold_Time\npedl 0\n                          sedl 0\n \nlogComment ======  s1_md_sail_edl finish ======\n \n \ndef bootToSecondaryEDL()\nlogComment ====== s1_sail_edl start ======\n \npowerOff\n                          sedl 1\ndelay 1500\npowerOn\ndelay 5000\ndelay $Optional_GPIO_Hold_Time\n                          sedl 0\n \nlogComment ======  s1_sail_edl finish ======\n \n \ndef bootToUEFI()\nlogComment ====== s1_uefi start ======\n \nreset\n                          pkey 0\nuefi 1\npkey 1\ndelay 8000\ndelay $Optional_GPIO_Hold_Time\npkey 0\n                          uefi 0\n \nlogComment ======s1_uefi finish ======\n \n \ndef bootToFastboot()\nlogComment ====== s1_fastboot start ======\n \npowerOff\n                          delay 1500\nfastboot 1\ndelay 500\npowerOn\ndelay 8000\ndelay $Optional_GPIO_Hold_Time\nfastboot 0\n \nlogComment ====== s1_fastboot finish ======",
+    "script": "def powerOff() \nlogComment ====== powerOffTheDevice sequence start ======\n \nbattery 1\n \nlogComment ====== powerOffTheDevice sequence finish ======\n \n \ndef powerOn()\nlogComment ====== powerOnTheDevice sequence start ======\n \nbattery 0\n \nlogComment ====== powerOnTheDevice sequence finish ======\n \n \ndef reset()\nlogComment ====== reset start ======\n \npowerOff\ndelay 1500\npowerOn\n \nlogComment ====== reset finish ======\n \n \ndef bootToEDL()\nlogComment ====== s1_md_sail_edl start ======\n \npowerOff\npedl 1\n                          sedl 1\ndelay 1500\npowerOn\ndelay $edl\ndelay $gpioHoldTime\npedl 0\n                          sedl 0\n \nlogComment ======  s1_md_sail_edl finish ======\n \n \ndef bootToSecondaryEDL()\nlogComment ====== s1_sail_edl start ======\n \npowerOff\n                          sedl 1\ndelay 1500\npowerOn\ndelay $edl\ndelay $gpioHoldTime\n                          sedl 0\n \nlogComment ======  s1_sail_edl finish ======\n \n \ndef bootToUEFI()\nlogComment ====== s1_uefi start ======\n \nreset\n                          pkey 0\nuefi 1\npkey 1\ndelay $uefi\ndelay $gpioHoldTime\npkey 0\n                          uefi 0\n \nlogComment ======s1_uefi finish ======\n \n \ndef bootToFastboot()\nlogComment ====== s1_fastboot start ======\n \npowerOff\n                          delay 1500\nfastboot 1\ndelay 500\npowerOn\ndelay $fastboot\ndelay $gpioHoldTime\nfastboot 0\n \nlogComment ====== s1_fastboot finish ======",
     "supportedFirmwareVer": [
         15,
         18,
@@ -420,7 +420,7 @@
     "variables": [
         {
             "cellLocation": "0,0",
-            "default_value": "1300",
+            "default_value": "5000",
             "label": "EDL timing (ms)",
             "name": "edl",
             "tooltip": "Configurable Boot to EDL timing in milliseconds",
@@ -432,6 +432,14 @@
             "label": "Fastboot timing (ms)",
             "name": "fastboot",
             "tooltip": "Configurable Boot to fastboot timing in milliseconds",
+            "type": 1
+        },
+        {
+            "cellLocation": "1,1",
+            "default_value": "0",
+            "label": "Hold GPIOs longer for boot(ms)",
+            "name": "gpioHoldTime",
+            "tooltip": "Add optional hold for bootup",
             "type": 1
         },
         {

@@ -89,7 +89,7 @@
             "initial_value": false,
             "input": false,
             "inverted": false,
-            "name": "SOC_WAKEUP",
+            "name": "SoC Wakeup",
             "pin_number": "0",
             "priority": -1,
             "run_priority": "0,0"
@@ -217,7 +217,7 @@
             "initial_value": false,
             "input": false,
             "inverted": false,
-            "name": "QCX_RESIN_N",
+            "name": "QCX Resin N",
             "pin_number": "2",
             "priority": -1,
             "run_priority": "0,1"
@@ -281,7 +281,7 @@
             "initial_value": false,
             "input": false,
             "inverted": false,
-            "name": "KEYPAD_PWR",
+            "name": "Keypad Power",
             "pin_number": "3",
             "priority": -1,
             "run_priority": "0,2"
