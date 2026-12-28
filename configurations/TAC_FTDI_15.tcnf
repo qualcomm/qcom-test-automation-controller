@@ -33,7 +33,7 @@
         },
         {
             "cellLocation": "1,1",
-            "command": "bootToUEFIMenu",
+            "command": "bootToUEFI",
             "command_group": 4,
             "name": "Boot to UEFI",
             "tab": "General",
@@ -57,7 +57,7 @@
         },
         {
             "cellLocation": "0,0",
-            "command": "powerOnTheDevice",
+            "command": "powerOn",
             "command_group": 4,
             "name": "Power On",
             "tab": "General",
@@ -65,7 +65,7 @@
         },
         {
             "cellLocation": "1,0",
-            "command": "powerOffTheDevice",
+            "command": "powerOff",
             "command_group": 4,
             "name": "Power Off",
             "tab": "General",
@@ -122,7 +122,7 @@
             "initial_value": false,
             "input": false,
             "inverted": false,
-            "name": "PS_HOLD",
+            "name": "PS Hold",
             "pin_number": "0",
             "priority": -1,
             "run_priority": "0,2"
@@ -130,7 +130,7 @@
         {
             "bus": "D",
             "chip_index": 0,
-            "command": "<type a command>",
+            "command": "pcieclk",
             "command_group": 3,
             "enabled": true,
             "group": "General",
@@ -138,7 +138,7 @@
             "initial_value": false,
             "input": false,
             "inverted": false,
-            "name": "PCIE_SRIS_EN",
+            "name": "PCIe SRIS Enable",
             "pin_number": "0",
             "priority": -1,
             "run_priority": "0,5"
@@ -250,7 +250,7 @@
             "initial_value": false,
             "input": false,
             "inverted": false,
-            "name": "BC_1 (FB_Sel 0)",
+            "name": "Boot Config 1 (FB Sel 0)",
             "pin_number": "2",
             "priority": -1,
             "run_priority": "1,0"
@@ -314,7 +314,7 @@
             "initial_value": false,
             "input": false,
             "inverted": false,
-            "name": "BC_2 (FB_Sel 1)",
+            "name": "Boot Config 2 (FB Sel 1)",
             "pin_number": "3",
             "priority": -1,
             "run_priority": "1,1"
@@ -378,7 +378,7 @@
             "initial_value": false,
             "input": false,
             "inverted": false,
-            "name": "BC_3 (FB_Sel 2)",
+            "name": "Boot Config 3 (FB Sel 2)",
             "pin_number": "4",
             "priority": -1,
             "run_priority": "1,2"
@@ -442,7 +442,7 @@
             "initial_value": false,
             "input": false,
             "inverted": false,
-            "name": "BC_5 (APPs PBL 0)",
+            "name": "Boot Config 5 (APPs PBL 0)",
             "pin_number": "5",
             "priority": -1,
             "run_priority": "1,4"
@@ -506,7 +506,7 @@
             "initial_value": false,
             "input": false,
             "inverted": false,
-            "name": "BC_6 (APPs PBL 1)",
+            "name": "Boot Config 6 (APPs PBL 1)",
             "pin_number": "6",
             "priority": -1,
             "run_priority": "1,5"
@@ -595,7 +595,33 @@
     "platform_id": 15,
     "platform_type": "FTDI",
     "reset_enabled": false,
-    "script": "def powerOffTheDevice() \n\tlogComment ====== powerOffTheDevice sequence start ======\n\n\tbattery 1\n\tpkey 0\n\t\n\tlogComment ====== powerOffTheDevice sequence finish ======\n\ndef powerOnTheDevice()\n\tlogComment ====== powerOnTheDevice sequence start ======\n\n\tdelay 500\n\tbattery 0\n\tpkey 1\n\tdelay 900\n\t\n\n\tlogComment ====== powerOnTheDevice sequence finish ======\n\n\ndef bootToEDL()\n\tlogComment ====== bootToEDL start ======\n\n\tpowerOffTheDevice\n\tpedl 1\n\tpowerOnTheDevice\n\tdelay 3000\n\tpedl 0\n\n\tlogComment ====== bootToEDL finish ======\n\ndef bootToEUD()\n\tlogComment ====== bootToEUD start ======\n\n\tpowerOffTheDevice\n\teud 1\n\tpowerOnTheDevice\n\tdelay 3000\n\teud 0\n\n\tlogComment ====== bootToEUD finish ======\n\ndef bootToUEFIMenu()\n\tlogComment ====== bootToUEFIMenu start ======\n\n\tpowerOffTheDevice\n\tpowerOnTheDevice\n\tdelay 2000\n\tpkey 0\n\n\tlogComment ====== bootToUEFIMenu finish ======\n\ndef bootToFastBoot()\n\tlogComment ====== bootToFastBoot start ======\n\n\tpowerOffTheDevice\n\n\tpkey 0\n\tvolup 0\n\tvoldn 1\n\n\tpedl 0\n\n\tpowerOnTheDevice\n\n\tpkey 1\n\tdelay 8000\n\tpkey 0\n\n\tdelay 8000\n\tvoldn 0\n\tdelay 30\n\tvoldn 1\n\n\tvoldn 0\n\n\tlogComment ====== bootToFastBoot finished ======\n",
+    "script": "def powerOff() \n\tlogComment ====== powerOff sequence start ======\n\n\tbattery 1\n\tpkey 0\n\t\n\tlogComment ====== powerOff sequence finish ======\n\ndef powerOn()\n\tlogComment ====== powerOn sequence start ======\n\n\tdelay 500\n\tbattery 0\n\tpkey 1\n\tdelay 900\n\t\n\n\tlogComment ====== powerOn sequence finish ======\n\n\ndef bootToEDL()\n\tlogComment ====== bootToEDL start ======\n\n\tpowerOff\n\tpedl 1\n\tpowerOn\n\tdelay $edl\n\tpedl 0\n\n\tlogComment ====== bootToEDL finish ======\n\ndef bootToEUD()\n\tlogComment ====== bootToEUD start ======\n\n\tpowerOff\n\teud 1\n\tpowerOn\n\tdelay 3000\n\teud 0\n\n\tlogComment ====== bootToEUD finish ======\n\ndef bootToUEFI()\n\tlogComment ====== bootToUEFI start ======\n\n\tpowerOff\n\tpowerOn\n\tdelay $uefi\n\tpkey 0\n\n\tlogComment ====== bootToUEFI finish ======\n\ndef bootToFastboot()\n\tlogComment ====== bootToFastboot start ======\n\n\tpowerOff\n\n\tpkey 0\n\tvolup 0\n\tvoldn 1\n\n\tpedl 0\n\n\tpowerOn\n\n\tpkey 1\n\tdelay 8000\n\tpkey 0\n\n\tdelay $fastboot\n\tvoldn 0\n\tdelay 30\n\tvoldn 1\n\n\tvoldn 0\n\n\tlogComment ====== bootToFastboot finished ======\n",
+    "variables": [
+        {
+            "cellLocation": "0,0",
+            "default_value": "3000",
+            "label": "EDL timing (ms)",
+            "name": "edl",
+            "tooltip": "Configurable Boot to EDL timing in milliseconds",
+            "type": 1
+        },
+        {
+            "cellLocation": "1,0",
+            "default_value": "8000",
+            "label": "Fastboot timing (ms)",
+            "name": "fastboot",
+            "tooltip": "Configurable Boot to fastboot timing in milliseconds",
+            "type": 1
+        },
+        {
+            "cellLocation": "0,1",
+            "default_value": "2000",
+            "label": "UEFI timing (ms)",
+            "name": "uefi",
+            "tooltip": "Configurable Boot to UEFI timing in milliseconds",
+            "type": 1
+        }
+    ],
     "tabs": [
         {
             "configurable": true,

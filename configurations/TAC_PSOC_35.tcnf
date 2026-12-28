@@ -163,7 +163,7 @@
             "initial_value": false,
             "initialization_priority": -1,
             "inverted": false,
-            "name": "Secondary PM_RESIN_N",
+            "name": "Secondary PM Resin N",
             "pin_number": "31",
             "run_priority": "0,1",
             "tab_name": "Fusion"
@@ -205,7 +205,7 @@
             "initial_value": false,
             "initialization_priority": -1,
             "inverted": false,
-            "name": "Force PS_HOLD High",
+            "name": "Force PS Hold High",
             "pin_number": "37",
             "run_priority": "0,2",
             "tab_name": "General"
