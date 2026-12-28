@@ -2,8 +2,11 @@
 // SPDX-License-Identifier: BSD-3-Clause-Clear
 
 #include <qtac/PlatformID.h>
+#include <qtac/TcnfLoader.h>
 #include <qtac/json_util.h>
 
+#include <algorithm>
+#include <cctype>
 #include <fstream>
 #include <system_error>
 #ifdef _WIN32
@@ -141,6 +144,7 @@ static Path current_path()
 // -----------------------------------------------------------------------
 
 PlatformIDs PlatformContainer::_platformIds;
+std::string PlatformContainer::_configurationFileOverridePath;
 
 // -----------------------------------------------------------------------
 // JSON key constants (mirrors devicelist.json schema)
@@ -159,6 +163,54 @@ static const char* kChip1BusSet    = "chip1BusSet";
 static const char* kChip2BusSet    = "chip2BusSet";
 static const char* kChip3BusSet    = "chip3BusSet";
 static const char* kChip4BusSet    = "chip4BusSet";
+
+static std::string lowercase(std::string value)
+{
+    std::transform(value.begin(), value.end(), value.begin(), [](unsigned char character) {
+        return static_cast<char>(std::tolower(character));
+    });
+    return value;
+}
+
+static bool validateOverrideLoader(const std::string& path,
+                                   DebugBoardType boardType,
+                                   std::string& errorMessage)
+{
+    bool loaded{false};
+    switch (boardType)
+    {
+    case ePSOC:
+    {
+        _PSOCPlatformConfiguration configuration;
+        loaded = TcnfLoader::loadPSOC(path, &configuration);
+        break;
+    }
+    case eFTDI:
+    case eFT232H:
+    {
+        _FTDIPlatformConfiguration configuration(0);
+        loaded = TcnfLoader::loadFTDI(path, &configuration);
+        break;
+    }
+    case ePIC32CXAuto:
+    {
+        _PIC32CXPlatformConfiguration configuration;
+        loaded = TcnfLoader::loadPIC32CX(path, &configuration);
+        break;
+    }
+    default:
+        errorMessage = "Configuration overrides are supported for PSOC, FTDI, FT232H, and PIC32CXAuto in non-GUI TACDev.";
+        return false;
+    }
+
+    if (!loaded)
+    {
+        errorMessage = "Unable to load configuration override: " + path;
+        return false;
+    }
+    errorMessage.clear();
+    return true;
+}
 
 // -----------------------------------------------------------------------
 // Locate devicelist.json
@@ -454,6 +506,85 @@ void PlatformContainer::addEntry(PlatformEntry platformEntry)
 {
     if (platformEntry)
         _platformIds.insert(platformEntry->_platformID, platformEntry);
+}
+
+bool PlatformContainer::setConfigurationFileOverride(const std::string& filePath,
+                                                      std::string& errorMessage)
+{
+    if (filePath.empty())
+    {
+        errorMessage = "Configuration file path must not be empty.";
+        return false;
+    }
+
+    fs_compat::Path requestedPath(filePath);
+    if (!fs_compat::exists(requestedPath))
+    {
+        errorMessage = "Configuration override is not a readable file: " + filePath;
+        return false;
+    }
+
+    std::error_code ec;
+    fs_compat::Path absolutePath = fs_compat::canonical(requestedPath, ec);
+    if (ec)
+    {
+        errorMessage = "Unable to resolve configuration override path: " + filePath;
+        return false;
+    }
+
+    const std::string absoluteFilePath = absolutePath.string();
+    TcnfMetadata metadata;
+    if (!TcnfLoader::readMetadata(absoluteFilePath, metadata, errorMessage))
+        return false;
+
+    const std::string expectedName = "TAC_" + debugBoardTypeToString(metadata.boardType).toStdString()
+        + "_" + std::to_string(metadata.platformID) + ".tcnf";
+    if (lowercase(absolutePath.filename().string()) != lowercase(expectedName))
+    {
+        errorMessage = "Configuration override filename and contents do not match: " + absoluteFilePath;
+        return false;
+    }
+
+    initialize();
+    auto entry = _platformIds.find(metadata.platformID);
+    if (entry == _platformIds.end() || !entry->second)
+    {
+        errorMessage = "Configuration override platform ID " + std::to_string(metadata.platformID)
+            + " is not present in the loaded device list: " + absoluteFilePath;
+        return false;
+    }
+    if (entry->second->_boardtype != metadata.boardType)
+    {
+        errorMessage = "Configuration override platform type does not match platform ID "
+            + std::to_string(metadata.platformID) + ": " + absoluteFilePath;
+        return false;
+    }
+    if (!validateOverrideLoader(absoluteFilePath, metadata.boardType, errorMessage))
+        return false;
+
+    _configurationFileOverridePath = absoluteFilePath;
+    errorMessage.clear();
+    return true;
+}
+
+void PlatformContainer::clearConfigurationFileOverride()
+{
+    _configurationFileOverridePath.clear();
+}
+
+std::string PlatformContainer::configurationFileOverridePath()
+{
+    return _configurationFileOverridePath;
+}
+
+qtac::String PlatformContainer::configurationPath(PlatformID platformID)
+{
+    initialize();
+
+    auto entry = _platformIds.find(platformID);
+    if (entry != _platformIds.end() && entry->second)
+        return entry->second->_path;
+    return qtac::String();
 }
 
 PlatformIDList PlatformContainer::getEntries()

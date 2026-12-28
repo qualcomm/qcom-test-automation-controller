@@ -4,10 +4,12 @@
 #include <qtac/AlpacaDevice.h>
 #include <qtac/TACDriveThread.h>
 #include <qtac/STM32Device.h>
+#include <qtac/TcnfLoader.h>
 
 #include <algorithm>
 #include <functional>
 #include <mutex>
+#include <string>
 
 // -----------------------------------------------------------------------
 // AlpacaCommandScope
@@ -221,6 +223,33 @@ qtac::ByteArray _AlpacaDevice::getLastError()
 bool _AlpacaDevice::isOpen()
 {
 	return _driveThread != nullptr || _serialDriveThread != nullptr;
+}
+
+qtac::String _AlpacaDevice::configurationFilePath()
+{
+	const std::string overridePath = PlatformContainer::configurationFileOverridePath();
+	TcnfMetadata metadata;
+	std::string errorMessage;
+	if (!overridePath.empty()
+		&& TcnfLoader::readMetadata(overridePath, metadata, errorMessage)
+		&& metadata.platformID == _platformID)
+	{
+		setConfigurationFileOverridden(true);
+		return qtac::String(overridePath);
+	}
+
+	setConfigurationFileOverridden(false);
+	return PlatformContainer::configurationPath(_platformID);
+}
+
+bool _AlpacaDevice::isConfigurationFileOverridden() const
+{
+	return _configurationFileOverridden;
+}
+
+void _AlpacaDevice::setConfigurationFileOverridden(bool overridden)
+{
+	_configurationFileOverridden = overridden;
 }
 
 void _AlpacaDevice::beginCommand()

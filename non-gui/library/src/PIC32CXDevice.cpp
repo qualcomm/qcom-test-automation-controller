@@ -60,7 +60,12 @@ uint32_t PIC32CXDevice::updateAlpacaDevices()
             qtac::String serialStr = info.serialNumber();
             int xxIdx = serialStr.indexOf("XX");
             if (xxIdx > 0)
+            {
                 dev->_usbDescriptor = serialStr.left(xxIdx).toLatin1();
+                PlatformID detectedPlatformId = PlatformContainer::fromUSBDescriptor(dev->_usbDescriptor);
+                if (detectedPlatformId != MICRO_EPM_BOARD_ID_UNKNOWN)
+                    dev->_platformID = detectedPlatformId;
+            }
 
             _alpacaDevices.append(AlpacaDevice(dev));
         }
@@ -113,8 +118,9 @@ bool PIC32CXDevice::open()
                 if (entry && entry->_platformID == _platformID)
                 {
                     entryFound = true;
-                    if (!entry->_path.isEmpty())
-                        TcnfLoader::loadPIC32CX(entry->_path.toStdString(), _pic32cxPlatformConfiguration);
+                    qtac::String configurationPath = configurationFilePath();
+                    if (!configurationPath.isEmpty())
+                        TcnfLoader::loadPIC32CX(configurationPath.toStdString(), _pic32cxPlatformConfiguration);
                     break;
                 }
             }

@@ -13,6 +13,7 @@
 
 #include <cstdint>
 #include <memory>
+#include <string>
 
 using PlatformID = uint32_t;
 
@@ -70,6 +71,10 @@ public:
 	static void initialize();
 	static PlatformIDList getEntries();
 	static void addEntry(PlatformEntry platformEntry);
+	static bool setConfigurationFileOverride(const std::string& filePath, std::string& errorMessage);
+	static void clearConfigurationFileOverride();
+	static std::string configurationFileOverridePath();
+	static qtac::String configurationPath(PlatformID platformID);
 
 	static qtac::String toString(PlatformID platformID);
 	static PlatformID fromUSBDescriptor(const qtac::ByteArray& usbDescriptor);
@@ -82,6 +87,7 @@ public:
 private:
 	static void initializeDynamic();
 	static PlatformIDs _platformIds;
+	static std::string _configurationFileOverridePath;
 };
 
 #endif // QTAC_PLATFORMID_H

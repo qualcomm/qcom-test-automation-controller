@@ -221,10 +221,11 @@ bool FTDIDevice::open()
 		{
 			if (entry && entry->_platformID == _platformID)
 			{
-				if (!entry->_path.isEmpty())
+				qtac::String configurationPath = this->configurationFilePath();
+				if (!configurationPath.isEmpty())
 				{
 					auto* cfg = new _FTDIPlatformConfiguration(0);
-					if (TcnfLoader::loadFTDI(entry->_path.toStdString(), cfg))
+					if (TcnfLoader::loadFTDI(configurationPath.toStdString(), cfg))
 						_ftdiPlatformConfiguration = cfg;
 					else
 						delete cfg;

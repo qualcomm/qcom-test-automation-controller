@@ -6,8 +6,10 @@
 
 #include <qtac/AlpacaScript.h>
 #include <qtac/DebugBoardType.h>
+#include <qtac/PlatformID.h>
 
 #include <cstring>
+#include <string>
 #include <thread>
 #include <chrono>
 
@@ -53,7 +55,24 @@ static TAC_RESULT safeCopy(char* dest, int destSize,
 
 TAC_RESULT InitializeTACDev()
 {
-    // Nothing to initialise in the Qt-free implementation.
+    return NO_TAC_ERROR;
+}
+
+TAC_RESULT InitializeTACDevWithConfigFile(const char* configFilePath)
+{
+    if (configFilePath == nullptr || configFilePath[0] == '\0')
+    {
+        gCore.setLastError("Configuration file path must not be empty.");
+        return TACDEV_INIT_FAILED;
+    }
+
+    std::string errorMessage;
+    if (!PlatformContainer::setConfigurationFileOverride(configFilePath, errorMessage))
+    {
+        gCore.setLastError(qtac::ByteArray(errorMessage.c_str()));
+        return TACDEV_INIT_FAILED;
+    }
+
     return NO_TAC_ERROR;
 }
 
