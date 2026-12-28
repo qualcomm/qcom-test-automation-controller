@@ -1,0 +1,191 @@
+# Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+# SPDX-License-Identifier: BSD-3-Clause-Clear
+
+name: Nightly Configuration Release
+
+on:
+  schedule:
+    - cron: '13 2 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  fetch-ftdi-linux:
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+    steps:
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      with:
+        ref: develop
+        persist-credentials: false
+
+    - name: Cache FTDI archive on Linux
+      id: cache-ftdi-linux
+      uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+      with:
+        path: third-party/libftd2xx-linux-x86_64-1.4.33.tgz
+        key: ftdi-linux-1.4.33
+
+    - name: Download FTDI archive on Linux
+      if: steps.cache-ftdi-linux.outputs.cache-hit != 'true'
+      run: |
+        curl --ssl-no-revoke "https://web.archive.org/web/20250822044524/https://ftdichip.com/wp-content/uploads/2025/03/libftd2xx-linux-x86_64-1.4.33.tgz" -o third-party/libftd2xx-linux-x86_64-1.4.33.tgz
+
+  fetch-ftdi-windows:
+    runs-on: windows-2022
+    permissions:
+      contents: read
+    steps:
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      with:
+        ref: develop
+        persist-credentials: false
+
+    - name: Cache FTDI archive on Windows
+      id: cache-ftdi-windows
+      uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+      with:
+        path: third-party\CDM-v2.12.36.4-WHQL-Certified.zip
+        key: ftdi-windows-2.12.36.4
+
+    - name: Download FTDI archive on Windows
+      if: steps.cache-ftdi-windows.outputs.cache-hit != 'true'
+      shell: pwsh
+      run: curl --ssl-no-revoke "https://web.archive.org/web/20250820134143/https://ftdichip.com/wp-content/uploads/2023/09/CDM-v2.12.36.4-WHQL-Certified.zip" -o "third-party\CDM-v2.12.36.4-WHQL-Certified.zip"
+
+  package-linux:
+    needs: fetch-ftdi-linux
+    runs-on: ubuntu-22.04
+    permissions:
+      contents: read
+    env:
+      QT_VERSION: '6.10.0'
+      CONFIG_ROOT: '/var/lib/qcom/data/QTAC/configurations'
+    steps:
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      with:
+        ref: develop
+        persist-credentials: false
+
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y python3-pip wget libxkbcommon-x11-0 x11-common libxcb-xinerama0-dev build-essential libgl1-mesa-dev mesa-common-dev uuid-dev libpulse-dev ninja-build libudev-dev
+
+    - name: Cache Qt installation on Linux
+      uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+      with:
+        path: ${{ env.QT_VERSION }}/gcc_64
+        key: ubuntu-22.04-qt-${{ env.QT_VERSION }}
+
+    - name: Install aqtinstall
+      run: pip install aqtinstall
+
+    - name: Install Qt ${{ env.QT_VERSION }}
+      run: |
+        aqt install-qt linux desktop ${{ env.QT_VERSION }} linux_gcc_64 -m qtmultimedia qtserialport
+        echo "QTBIN=$HOME/work/qcom-test-automation-controller/qcom-test-automation-controller/${{ env.QT_VERSION }}/gcc_64/bin" >> $GITHUB_ENV
+
+    - name: Restore FTDI archive on Linux
+      uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+      with:
+        path: third-party/libftd2xx-linux-x86_64-1.4.33.tgz
+        key: ftdi-linux-1.4.33
+
+    - name: Build
+      run: ./build.sh
+
+    - name: Generate devicelist.json
+      run: |
+        sudo mkdir -p "$CONFIG_ROOT"
+        sudo chown "$(id -u):$(id -g)" "$CONFIG_ROOT"
+        cp configurations/*.tcnf "$CONFIG_ROOT/"
+        "__Builds/Linux/Release/bin/UpdateDeviceList" "dir=$CONFIG_ROOT"
+        cp "$CONFIG_ROOT/devicelist.json" "configurations/devicelist.json"
+
+    - name: Stage configuration bundle
+      run: |
+        mkdir -p release-config
+        cp configurations/devicelist.json release-config/
+        cp configurations/DefaultScript.txt release-config/
+        cp configurations/DefaultPIC32CXScript.txt release-config/
+        cp configurations/*.tcnf release-config/
+        tar czf qtac-configurations-linux.tar.gz -C release-config .
+
+    - name: Upload configuration artifact
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      with:
+        name: qtac-configurations-linux
+        path: qtac-configurations-linux.tar.gz
+        if-no-files-found: error
+
+  package-windows:
+    needs: fetch-ftdi-windows
+    runs-on: windows-2022
+    permissions:
+      contents: read
+    env:
+      QT_VERSION: '6.10.0'
+      CONFIG_ROOT: 'C:\ProgramData\Qualcomm\QTAC\configurations'
+    steps:
+    - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      with:
+        ref: develop
+        persist-credentials: false
+
+    - name: Install Python dependencies
+      shell: pwsh
+      run: pip install aqtinstall
+
+    - name: Cache Qt installation on Windows
+      uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+      with:
+        path: C:\Qt\${{ env.QT_VERSION }}\msvc2022_64
+        key: ${{ runner.os }}-qt-${{ env.QT_VERSION }}
+
+    - name: Install Qt ${{ env.QT_VERSION }} for MSVC
+      shell: pwsh
+      run: |
+        aqt install-qt windows desktop ${{ env.QT_VERSION }} win64_msvc2022_64 --outputdir "C:\Qt" -m qtserialport qtmultimedia
+        echo "QTBIN=C:\Qt\${{ env.QT_VERSION }}\msvc2022_64\bin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+    - name: Restore FTDI archive on Windows
+      uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+      with:
+        path: third-party\CDM-v2.12.36.4-WHQL-Certified.zip
+        key: ftdi-windows-2.12.36.4
+
+    - name: Install .NET Framework 4.8 Developer Pack
+      shell: pwsh
+      run: choco install netfx-4.8-devpack -y
+
+    - name: Build
+      shell: pwsh
+      run: ./build.bat
+
+    - name: Generate devicelist.json
+      shell: pwsh
+      run: |
+        New-Item -ItemType Directory -Force -Path $env:CONFIG_ROOT | Out-Null
+        Copy-Item "configurations\*.tcnf" $env:CONFIG_ROOT -Force
+        & "__Builds\x64\Release\bin\UpdateDeviceList.exe" "dir=$env:CONFIG_ROOT"
+        Copy-Item (Join-Path $env:CONFIG_ROOT "devicelist.json") "configurations\devicelist.json" -Force
+
+    - name: Stage configuration bundle
+      shell: pwsh
+      run: |
+        New-Item -ItemType Directory -Force -Path release-config | Out-Null
+        Copy-Item configurations\devicelist.json release-config\
+        Copy-Item configurations\DefaultScript.txt release-config\
+        Copy-Item configurations\DefaultPIC32CXScript.txt release-config\
+        Copy-Item configurations\*.tcnf release-config\
+        Compress-Archive -Path release-config\* -DestinationPath qtac-configurations-windows.zip
+
+    - name: Upload configuration artifact
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      with:
+        name: qtac-configurations-windows
+        path: qtac-configurations-windows.zip
+        if-no-files-found: error
