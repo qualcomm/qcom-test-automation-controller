@@ -6,8 +6,10 @@
 
 #include <qtac/AlpacaScript.h>
 #include <qtac/DebugBoardType.h>
+#include <qtac/PlatformID.h>
 
 #include <cstring>
+#include <string>
 #include <thread>
 #include <chrono>
 
@@ -23,6 +25,8 @@
 // ---------------------------------------------------------------------------
 
 static DevTACCore gCore;
+static bool gInitialized{false};
+static std::string gConfigurationFileOverrideArgument;
 
 static const qtac::ByteArray kHandleNotOpen(
     "TAC device is not open. Please reopen the TAC device");
@@ -53,7 +57,37 @@ static TAC_RESULT safeCopy(char* dest, int destSize,
 
 TAC_RESULT InitializeTACDev()
 {
-    // Nothing to initialise in the Qt-free implementation.
+    gInitialized = true;
+    return NO_TAC_ERROR;
+}
+
+TAC_RESULT InitializeTACDevWithConfigFile(const char* configFilePath)
+{
+    if (configFilePath == nullptr || configFilePath[0] == '\0')
+    {
+        gCore.setLastError("Configuration file path must not be empty.");
+        return TACDEV_INIT_FAILED;
+    }
+
+    const std::string requestedPath(configFilePath);
+    if (gInitialized)
+    {
+        if (requestedPath == gConfigurationFileOverrideArgument)
+            return NO_TAC_ERROR;
+
+        gCore.setLastError("TACDev is already initialized; a configuration file override must be supplied during initialization.");
+        return TACDEV_INIT_FAILED;
+    }
+
+    std::string errorMessage;
+    if (!PlatformContainer::setConfigurationFileOverride(requestedPath, errorMessage))
+    {
+        gCore.setLastError(qtac::ByteArray(errorMessage.c_str()));
+        return TACDEV_INIT_FAILED;
+    }
+
+    gConfigurationFileOverrideArgument = requestedPath;
+    gInitialized = true;
     return NO_TAC_ERROR;
 }
 
