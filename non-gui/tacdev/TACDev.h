@@ -40,6 +40,7 @@ extern "C" {
 #endif
 	// Must be called before any other calls
 	TACDEV_EXPORT TAC_RESULT InitializeTACDev();
+	// Configuration file overrides support PSOC, FTDI, FT232H, and PIC32CXAuto only.
 	TACDEV_EXPORT TAC_RESULT InitializeTACDevWithConfigFile(const char* configFilePath);
 
 	TACDEV_EXPORT TAC_RESULT GetAlpacaVersion(char* alpacaVersion, int bufferSize);

@@ -55,6 +55,7 @@ public:
 	virtual bool open() = 0;
 	bool isOpen();
 	void close();
+	bool isConfigurationFileOverridden() const;
 
 	// --- Command interface ---
 	virtual void buildMapping() = 0;
@@ -157,6 +158,8 @@ public:
 protected:
 	static std::recursive_mutex _mutex;
 	static AlpacaDevices  _alpacaDevices;
+	qtac::String configurationFilePath();
+	void setConfigurationFileOverridden(bool overridden);
 
 	bool            _active{false};
 	HashType        _hash{0};
@@ -168,6 +171,7 @@ protected:
 	qtac::ByteArray _serialNumber;
 	unsigned int    _chipVersion{0};
 	PlatformID      _platformID{MICRO_EPM_BOARD_ID_UNKNOWN};
+	bool            _configurationFileOverridden{false};
 	qtac::ByteArray _helpText;
 
 	qtac::TACDriveThread*  _driveThread{nullptr};

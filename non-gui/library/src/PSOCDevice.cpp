@@ -194,7 +194,7 @@ bool PSOCDevice::open()
                 if (entry && entry->_platformID == _platformID)
                 {
                     entryFound = true;
-                    qtac::String configurationPath = PlatformContainer::configurationPath(_platformID);
+                    qtac::String configurationPath = configurationFilePath();
                     if (!configurationPath.isEmpty())
                         TcnfLoader::loadPSOC(configurationPath.toStdString(), _psocPlatformConfiguration);
                     break;

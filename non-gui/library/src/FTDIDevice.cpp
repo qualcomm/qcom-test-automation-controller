@@ -221,7 +221,7 @@ bool FTDIDevice::open()
 		{
 			if (entry && entry->_platformID == _platformID)
 			{
-				qtac::String configurationPath = PlatformContainer::configurationPath(_platformID);
+				qtac::String configurationPath = this->configurationFilePath();
 				if (!configurationPath.isEmpty())
 				{
 					auto* cfg = new _FTDIPlatformConfiguration(0);

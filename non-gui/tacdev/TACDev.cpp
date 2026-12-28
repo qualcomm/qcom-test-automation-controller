@@ -25,8 +25,6 @@
 // ---------------------------------------------------------------------------
 
 static DevTACCore gCore;
-static bool gInitialized{false};
-static std::string gConfigurationFileOverrideArgument;
 
 static const qtac::ByteArray kHandleNotOpen(
     "TAC device is not open. Please reopen the TAC device");
@@ -57,7 +55,6 @@ static TAC_RESULT safeCopy(char* dest, int destSize,
 
 TAC_RESULT InitializeTACDev()
 {
-    gInitialized = true;
     return NO_TAC_ERROR;
 }
 
@@ -69,25 +66,13 @@ TAC_RESULT InitializeTACDevWithConfigFile(const char* configFilePath)
         return TACDEV_INIT_FAILED;
     }
 
-    const std::string requestedPath(configFilePath);
-    if (gInitialized)
-    {
-        if (requestedPath == gConfigurationFileOverrideArgument)
-            return NO_TAC_ERROR;
-
-        gCore.setLastError("TACDev is already initialized; a configuration file override must be supplied during initialization.");
-        return TACDEV_INIT_FAILED;
-    }
-
     std::string errorMessage;
-    if (!PlatformContainer::setConfigurationFileOverride(requestedPath, errorMessage))
+    if (!PlatformContainer::setConfigurationFileOverride(configFilePath, errorMessage))
     {
         gCore.setLastError(qtac::ByteArray(errorMessage.c_str()));
         return TACDEV_INIT_FAILED;
     }
 
-    gConfigurationFileOverrideArgument = requestedPath;
-    gInitialized = true;
     return NO_TAC_ERROR;
 }
 

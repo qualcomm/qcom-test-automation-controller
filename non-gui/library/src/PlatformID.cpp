@@ -8,7 +8,6 @@
 #include <algorithm>
 #include <cctype>
 #include <fstream>
-#include <sstream>
 #include <system_error>
 #ifdef _WIN32
 #  include <windows.h>
@@ -145,7 +144,6 @@ static Path current_path()
 // -----------------------------------------------------------------------
 
 PlatformIDs PlatformContainer::_platformIds;
-PlatformID PlatformContainer::_configurationFileOverridePlatformId{MICRO_EPM_BOARD_ID_UNKNOWN};
 std::string PlatformContainer::_configurationFileOverridePath;
 
 // -----------------------------------------------------------------------
@@ -172,49 +170,6 @@ static std::string lowercase(std::string value)
         return static_cast<char>(std::tolower(character));
     });
     return value;
-}
-
-static bool validateOverrideContents(const std::string& path,
-                                     PlatformID& platformId,
-                                     DebugBoardType& boardType,
-                                     std::string& errorMessage)
-{
-    std::ifstream file(path.c_str());
-    if (!file.is_open())
-    {
-        errorMessage = "Configuration override is not a readable file: " + path;
-        return false;
-    }
-
-    std::ostringstream contents;
-    contents << file.rdbuf();
-    json_t configuration = json_t::parse(contents.str());
-    if (!configuration.isObject())
-    {
-        errorMessage = "Configuration override is not a valid TAC configuration file: " + path;
-        return false;
-    }
-
-    qtac::JsonObject object = configuration.asObject();
-    if (!object.contains("platform_id") || !object.at("platform_id").isInt()
-        || !object.contains("platform_type") || !object.at("platform_type").isString())
-    {
-        errorMessage = "Configuration override must contain platform_id and platform_type: " + path;
-        return false;
-    }
-
-    const int parsedPlatformId = qtac::json_util::toInt(object.at("platform_id"));
-    const qtac::String platformType(qtac::json_util::toString(object.at("platform_type")));
-    boardType = debugBoardTypeFromString(platformType);
-    if (parsedPlatformId <= 0 || boardType == eUnknownDebugBoard)
-    {
-        errorMessage = "Configuration override contains an invalid platform ID or type: " + path;
-        return false;
-    }
-
-    platformId = static_cast<PlatformID>(parsedPlatformId);
-    errorMessage.clear();
-    return true;
 }
 
 static bool validateOverrideLoader(const std::string& path,
@@ -244,7 +199,7 @@ static bool validateOverrideLoader(const std::string& path,
         break;
     }
     default:
-        errorMessage = "Configuration overrides for this platform type are not supported by non-GUI TACDev.";
+        errorMessage = "Configuration overrides are supported for PSOC, FTDI, FT232H, and PIC32CXAuto in non-GUI TACDev.";
         return false;
     }
 
@@ -578,13 +533,12 @@ bool PlatformContainer::setConfigurationFileOverride(const std::string& filePath
     }
 
     const std::string absoluteFilePath = absolutePath.string();
-    PlatformID platformId{MICRO_EPM_BOARD_ID_UNKNOWN};
-    DebugBoardType boardType{eUnknownDebugBoard};
-    if (!validateOverrideContents(absoluteFilePath, platformId, boardType, errorMessage))
+    TcnfMetadata metadata;
+    if (!TcnfLoader::readMetadata(absoluteFilePath, metadata, errorMessage))
         return false;
 
-    const std::string expectedName = "TAC_" + debugBoardTypeToString(boardType).toStdString()
-        + "_" + std::to_string(platformId) + ".tcnf";
+    const std::string expectedName = "TAC_" + debugBoardTypeToString(metadata.boardType).toStdString()
+        + "_" + std::to_string(metadata.platformID) + ".tcnf";
     if (lowercase(absolutePath.filename().string()) != lowercase(expectedName))
     {
         errorMessage = "Configuration override filename and contents do not match: " + absoluteFilePath;
@@ -592,23 +546,22 @@ bool PlatformContainer::setConfigurationFileOverride(const std::string& filePath
     }
 
     initialize();
-    auto entry = _platformIds.find(platformId);
+    auto entry = _platformIds.find(metadata.platformID);
     if (entry == _platformIds.end() || !entry->second)
     {
-        errorMessage = "Configuration override platform ID " + std::to_string(platformId)
+        errorMessage = "Configuration override platform ID " + std::to_string(metadata.platformID)
             + " is not present in the loaded device list: " + absoluteFilePath;
         return false;
     }
-    if (entry->second->_boardtype != boardType)
+    if (entry->second->_boardtype != metadata.boardType)
     {
         errorMessage = "Configuration override platform type does not match platform ID "
-            + std::to_string(platformId) + ": " + absoluteFilePath;
+            + std::to_string(metadata.platformID) + ": " + absoluteFilePath;
         return false;
     }
-    if (!validateOverrideLoader(absoluteFilePath, boardType, errorMessage))
+    if (!validateOverrideLoader(absoluteFilePath, metadata.boardType, errorMessage))
         return false;
 
-    _configurationFileOverridePlatformId = platformId;
     _configurationFileOverridePath = absoluteFilePath;
     errorMessage.clear();
     return true;
@@ -616,7 +569,6 @@ bool PlatformContainer::setConfigurationFileOverride(const std::string& filePath
 
 void PlatformContainer::clearConfigurationFileOverride()
 {
-    _configurationFileOverridePlatformId = MICRO_EPM_BOARD_ID_UNKNOWN;
     _configurationFileOverridePath.clear();
 }
 
@@ -628,10 +580,6 @@ std::string PlatformContainer::configurationFileOverridePath()
 qtac::String PlatformContainer::configurationPath(PlatformID platformID)
 {
     initialize();
-
-    if (platformID == _configurationFileOverridePlatformId
-        && !_configurationFileOverridePath.empty())
-        return qtac::String(_configurationFileOverridePath);
 
     auto entry = _platformIds.find(platformID);
     if (entry != _platformIds.end() && entry->second)

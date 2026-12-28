@@ -87,7 +87,6 @@ public:
 private:
 	static void initializeDynamic();
 	static PlatformIDs _platformIds;
-	static PlatformID _configurationFileOverridePlatformId;
 	static std::string _configurationFileOverridePath;
 };
 

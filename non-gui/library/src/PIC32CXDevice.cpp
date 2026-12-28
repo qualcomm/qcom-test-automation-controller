@@ -118,7 +118,7 @@ bool PIC32CXDevice::open()
                 if (entry && entry->_platformID == _platformID)
                 {
                     entryFound = true;
-                    qtac::String configurationPath = PlatformContainer::configurationPath(_platformID);
+                    qtac::String configurationPath = configurationFilePath();
                     if (!configurationPath.isEmpty())
                         TcnfLoader::loadPIC32CX(configurationPath.toStdString(), _pic32cxPlatformConfiguration);
                     break;

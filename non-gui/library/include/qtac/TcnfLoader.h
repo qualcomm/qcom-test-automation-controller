@@ -7,10 +7,18 @@
 #include <qtac/FTDIPlatformConfiguration.h>
 #include <qtac/PSOCPlatformConfiguration.h>
 #include <qtac/PIC32CXPlatformConfiguration.h>
+#include <qtac/DebugBoardType.h>
+#include <qtac/PlatformID.h>
 #include <qtac/String.h>
 
 #include <memory>
 #include <string>
+
+struct TcnfMetadata
+{
+    PlatformID platformID{MICRO_EPM_BOARD_ID_UNKNOWN};
+    DebugBoardType boardType{eUnknownDebugBoard};
+};
 
 // -----------------------------------------------------------------------
 // TcnfLoader
@@ -38,6 +46,8 @@ class TcnfLoader
 public:
     TcnfLoader() = delete;
 
+    static bool readMetadata(const std::string& path, TcnfMetadata& metadata,
+                             std::string& errorMessage);
     static bool loadPSOC   (const std::string& path, _PSOCPlatformConfiguration*    cfg);
     static bool loadFTDI   (const std::string& path, _FTDIPlatformConfiguration*    cfg);
     static bool loadPIC32CX(const std::string& path, _PIC32CXPlatformConfiguration* cfg);

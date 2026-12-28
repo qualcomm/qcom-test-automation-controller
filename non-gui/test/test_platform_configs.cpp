@@ -4,6 +4,7 @@
 #include <qtac/STM32PlatformConfiguration.h>
 #include <qtac/PSOCPlatformConfiguration.h>
 #include <qtac/Notification.h>
+#include <qtac/AlpacaDevice.h>
 
 #include <cassert>
 #undef assert
@@ -17,6 +18,76 @@
 #include <cstdio>
 #include <thread>
 #include <chrono>
+#include <string>
+
+// ===========================================================================
+// Configuration override routing
+// ===========================================================================
+
+class ConfigurationResolverTestDevice : public _AlpacaDevice
+{
+public:
+    explicit ConfigurationResolverTestDevice(PlatformID platformID)
+    {
+        _platformID = platformID;
+    }
+
+    bool open() override { return true; }
+    void buildMapping() override {}
+    qtac::String resolvedConfigurationPath() { return configurationFilePath(); }
+};
+
+static bool supportsConfigurationOverride(DebugBoardType boardType)
+{
+    return boardType == ePSOC || boardType == eFTDI
+        || boardType == eFT232H || boardType == ePIC32CXAuto;
+}
+
+static void test_configuration_override_routing()
+{
+    const PlatformIDList platforms = PlatformContainer::getEntries();
+    PlatformEntry matchingPlatform;
+    std::string errorMessage;
+    for (const auto& platform : platforms)
+    {
+        if (!platform || platform->_path.isEmpty()
+            || !supportsConfigurationOverride(platform->_boardtype))
+            continue;
+
+        if (PlatformContainer::setConfigurationFileOverride(platform->_path.toStdString(), errorMessage))
+        {
+            matchingPlatform = platform;
+            break;
+        }
+    }
+    assert(matchingPlatform != nullptr);
+
+    PlatformEntry otherPlatform;
+    for (const auto& platform : platforms)
+    {
+        if (platform && platform->_platformID != matchingPlatform->_platformID)
+        {
+            otherPlatform = platform;
+            break;
+        }
+    }
+    assert(otherPlatform != nullptr);
+
+    ConfigurationResolverTestDevice matchingDevice(matchingPlatform->_platformID);
+    ConfigurationResolverTestDevice otherDevice(otherPlatform->_platformID);
+    const std::string overridePath = PlatformContainer::configurationFileOverridePath();
+
+    assert(matchingDevice.resolvedConfigurationPath().toStdString() == overridePath);
+    assert(matchingDevice.isConfigurationFileOverridden());
+    assert(otherDevice.resolvedConfigurationPath().toStdString()
+           == PlatformContainer::configurationPath(otherPlatform->_platformID).toStdString());
+    assert(!otherDevice.isConfigurationFileOverridden());
+
+    PlatformContainer::clearConfigurationFileOverride();
+    assert(matchingDevice.resolvedConfigurationPath().toStdString()
+           == PlatformContainer::configurationPath(matchingPlatform->_platformID).toStdString());
+    assert(!matchingDevice.isConfigurationFileOverridden());
+}
 
 // ===========================================================================
 // STM32PlatformConfiguration
@@ -378,6 +449,8 @@ int main()
     test_notification_add_occurrence();
     test_notification_timestamp_is_recent();
     test_notification_levels();
+
+    test_configuration_override_routing();
 
     std::printf("All platform config tests passed!\n");
     return 0;
