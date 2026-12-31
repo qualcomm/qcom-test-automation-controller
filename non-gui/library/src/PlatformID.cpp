@@ -6,12 +6,18 @@
 
 #include <fstream>
 #include <system_error>
+#include <cstdlib>
+#include <cstdint>
 #ifdef _WIN32
 #  include <windows.h>
 #else
 #  include <sys/stat.h>
 #  include <unistd.h>
 #  include <limits.h>
+#  ifdef __APPLE__
+#    include <mach-o/dyld.h>
+#    include <vector>
+#  endif
 #endif
 
 // -----------------------------------------------------------------------
@@ -226,6 +232,23 @@ static std::string findDeviceList()
         }
     }
 #endif
+#ifdef __APPLE__
+    {
+        uint32_t pathSize = 0;
+        _NSGetExecutablePath(nullptr, &pathSize);
+        if (pathSize > 0)
+        {
+            std::vector<char> executablePath(pathSize);
+            if (_NSGetExecutablePath(executablePath.data(), &pathSize) == 0)
+            {
+                fs_compat::Path exeDir =
+                    fs_compat::Path(executablePath.data()).parent_path();
+                std::string found = walkUpForDeviceList(exeDir, 8);
+                if (!found.empty()) return found;
+            }
+        }
+    }
+#endif
 #ifdef _WIN32
     {
         // Prefer the DLL's own directory so ctypes / hosted scenarios (where
@@ -285,6 +308,22 @@ static std::string findDeviceList()
                 if (fs_compat::exists(candidate))
                     return candidate.string();
             }
+        }
+    }
+#endif
+
+#ifdef __APPLE__
+    // QTAC's macOS data directory mirrors the GUI application's location.
+    {
+        const char* home = std::getenv("HOME");
+        if (home && home[0] != '\0')
+        {
+            fs_compat::Path configs =
+                fs_compat::Path(home)
+                / "Library/Application Support/Qualcomm/QTAC/configurations";
+            fs_compat::Path candidate = configs / "devicelist.json";
+            if (fs_compat::exists(candidate))
+                return candidate.string();
         }
     }
 #endif

@@ -3,18 +3,14 @@
 // Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 // SPDX-License-Identifier: BSD-3-Clause-Clear
 
-#if defined(TACDEV_LIBRARY)
-	#ifdef __linux__
-		#define TACDEV_EXPORT __attribute__((visibility("default")))
-	#else
+#if defined(_WIN32)
+	#if defined(TACDEV_LIBRARY)
 		#define TACDEV_EXPORT __declspec(dllexport)
+	#else
+		#define TACDEV_EXPORT __declspec(dllimport)
 	#endif
 #else
-	#ifdef __linux__
-	#   define TACDEV_EXPORT __attribute__((visibility("default")))
-	#else
-	#  define TACDEV_EXPORT  __declspec(dllimport)
-	#endif
+	#define TACDEV_EXPORT __attribute__((visibility("default")))
 #endif
 
 typedef unsigned long TAC_HANDLE;

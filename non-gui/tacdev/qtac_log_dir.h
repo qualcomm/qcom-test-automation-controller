@@ -43,6 +43,26 @@ inline std::string qtacLogDir(const char* component)
         ++pos;
     }
     return dir;
+#elif defined(__APPLE__)
+    const char* home = getenv("HOME");
+    if (!home)
+    {
+        struct passwd* pw = getpwuid(getuid());
+        if (pw) home = pw->pw_dir;
+    }
+    if (!home) return {};
+
+    std::string dir = std::string(home)
+        + "/Library/Application Support/Qualcomm/QTAC/"
+        + component + "/logs";
+    std::string cur;
+    for (char c : dir + "/")
+    {
+        cur += c;
+        if (c == '/')
+            mkdir(cur.c_str(), 0755);
+    }
+    return dir;
 #else
     // Match Qt's QStandardPaths::DocumentsLocation resolution order:
     //   1. $XDG_DOCUMENTS_DIR (set by xdg-user-dirs, present on most desktops)

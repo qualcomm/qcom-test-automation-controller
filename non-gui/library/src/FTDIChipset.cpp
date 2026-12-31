@@ -6,15 +6,20 @@
 #include <qtac/version.h>
 
 // FTDI D2XX
+#ifdef _MSC_VER
 #pragma warning(push)
 #pragma warning(disable: 4828 4706)
+#endif
 #include "ftd2xx.h"
+#ifdef _MSC_VER
 #pragma warning(pop)
+#endif
 
 #include <fstream>
 #include <sstream>
 #include <map>
 #include <string>
+#include <vector>
 #include <cstdlib>
 #ifdef _WIN32
 #  include <windows.h>
@@ -210,6 +215,9 @@ uint32_t _FTDIChipset::getDeviceCount()
 #endif
 #ifdef __linux__
 	linuxTraversal();
+#endif
+#ifdef __APPLE__
+	macOSTraversal();
 #endif
 
 	return static_cast<uint32_t>(_ftdiChipsetList.size());
@@ -613,6 +621,90 @@ void _FTDIChipset::linuxTraversal()
 
 void _FTDIChipset::windowsTraversal() {}
 #endif // __linux__
+
+#ifdef __APPLE__
+void _FTDIChipset::macOSTraversal()
+{
+	DWORD deviceCount{};
+	FT_STATUS ftStatus = FT_CreateDeviceInfoList(&deviceCount);
+	if (ftStatus != FT_OK || deviceCount == 0)
+		return;
+
+	std::vector<FT_DEVICE_LIST_INFO_NODE> devInfoList(deviceCount);
+	ftStatus = FT_GetDeviceInfoList(devInfoList.data(), &deviceCount);
+	if (ftStatus != FT_OK)
+		return;
+
+	for (DWORD i = 0; i < deviceCount; ++i)
+	{
+		const FT_DEVICE_LIST_INFO_NODE& deviceInfo = devInfoList[i];
+		qtac::String description(deviceInfo.Description);
+		if (description.isEmpty())
+			continue;
+
+		const bool isBugHopper = description.endsWith("BugHopper", false);
+		qtac::ByteArray usbDescriptor;
+		if (isBugHopper)
+			usbDescriptor = description.toLatin1();
+		else if (description.length() >= 2)
+			usbDescriptor = description.left(description.length() - 2).toLatin1();
+		else
+			continue;
+
+		PlatformID platformID = PlatformContainer::fromUSBDescriptor(usbDescriptor);
+		if (platformID == MICRO_EPM_BOARD_ID_UNKNOWN
+			&& usbDescriptor.startsWith("ALPACA-LITE "))
+			platformID = ALPACA_LITE_ID;
+		if (platformID == MICRO_EPM_BOARD_ID_UNKNOWN && !isBugHopper)
+			continue;
+
+		const DebugBoardType boardType = (platformID == MICRO_EPM_BOARD_ID_UNKNOWN)
+			? eFT232H
+			: PlatformContainer::getDebugBoardType(platformID);
+		const qtac::ByteArray deviceSerialNumber(deviceInfo.SerialNumber);
+		const qtac::ByteArray serialNumber = (boardType == eFT232H)
+			? deviceSerialNumber
+			: normalizeSerialNumber(deviceSerialNumber);
+		if (serialNumber.isEmpty())
+			continue;
+
+		const uint32_t portHash = hash(serialNumber);
+		const char segment = deviceInfo.Description[description.length() - 1];
+		FTDIChipset ftdiChipset;
+		if (hasDevice(portHash))
+			ftdiChipset = getDevice(serialNumber);
+		else
+		{
+			ftdiChipset = FTDIChipset(new _FTDIChipset);
+			ftdiChipset->setPlatformID(platformID);
+			ftdiChipset->setBoardType(boardType);
+			_ftdiChipsetList.append(ftdiChipset);
+		}
+
+		ftdiChipset->setSerialNumber(serialNumber);
+		if (ftdiChipset->_usbDescriptor.isEmpty())
+			ftdiChipset->_usbDescriptor = usbDescriptor;
+
+		if (isBugHopper)
+			ftdiChipset->setASerialNumber(deviceSerialNumber);
+		else
+		{
+			switch (segment)
+			{
+			case 'A': case 'a': ftdiChipset->setASerialNumber(deviceSerialNumber); break;
+			case 'B': case 'b': ftdiChipset->setBSerialNumber(deviceSerialNumber); break;
+			case 'C': case 'c':
+			case 'R': case 'r': ftdiChipset->setCSerialNumber(deviceSerialNumber); break;
+			case 'D': case 'd': ftdiChipset->setDSerialNumber(deviceSerialNumber); break;
+			}
+		}
+
+		ftdiChipset->_active = true;
+		if ((deviceInfo.Flags & FT_FLAGS_OPENED) != 0)
+			ftdiChipset->_lastError = "QTAC failed to enumerate all connected FTDI devices as they are in use";
+	}
+}
+#endif // __APPLE__
 
 #ifdef _WIN32
 void _FTDIChipset::linuxTraversal() {}

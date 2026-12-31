@@ -40,6 +40,7 @@ docs/tools/_build/
 # Driver packages
 ftd2xx.lib
 *.zip
+third-party/D2XX1.4.30.dmg
 
 # BRF documents
 *.xml

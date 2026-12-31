@@ -31,9 +31,18 @@ endif()
 set(LIBSERIALPORT_CONFIG_DIR "${CMAKE_CURRENT_BINARY_DIR}/libserialport_config")
 file(MAKE_DIRECTORY "${LIBSERIALPORT_CONFIG_DIR}")
 
-if(NOT WIN32)
+if(APPLE)
     file(WRITE "${LIBSERIALPORT_CONFIG_DIR}/config.h" [=[
-/* Generated config.h for libserialport on Linux/macOS */
+/* Generated config.h for libserialport on macOS */
+#define SP_PRIV __attribute__((visibility("hidden")))
+#define SP_API  __attribute__((visibility("default")))
+#define HAVE_REALPATH 1
+#define HAVE_FLOCK 1
+#include <sys/file.h>
+]=])
+elseif(UNIX)
+    file(WRITE "${LIBSERIALPORT_CONFIG_DIR}/config.h" [=[
+/* Generated config.h for libserialport on Linux */
 #define SP_PRIV __attribute__((visibility("hidden")))
 #define SP_API  __attribute__((visibility("default")))
 #define HAVE_STRUCT_SERIAL_STRUCT 1
@@ -51,6 +60,8 @@ set(LIBSERIALPORT_SOURCES
 )
 if(WIN32)
     list(APPEND LIBSERIALPORT_SOURCES "${libserialport_SOURCE_DIR}/windows.c")
+elseif(APPLE)
+    list(APPEND LIBSERIALPORT_SOURCES "${libserialport_SOURCE_DIR}/macosx.c")
 else()
     list(APPEND LIBSERIALPORT_SOURCES
         "${libserialport_SOURCE_DIR}/linux.c"
@@ -71,6 +82,11 @@ target_compile_definitions(serialport
 )
 if(WIN32)
     target_link_libraries(serialport PRIVATE setupapi)
+elseif(APPLE)
+    target_link_libraries(serialport PRIVATE
+        "-framework IOKit"
+        "-framework CoreFoundation"
+    )
 else()
     target_link_libraries(serialport PRIVATE pthread)
 endif()

@@ -5,7 +5,7 @@ This subtree has **no Qt dependency**. It produces:
 | Target | Type | Description |
 |--------|------|-------------|
 | `qtac-core` | static lib | Qt-free device communication core |
-| `TACDev` | shared lib (DLL/SO) | C API wrapper over qtac-core |
+| `TACDev` | shared lib (DLL/SO/dylib) | C API wrapper over qtac-core |
 | `taccl` | executable | Qt-free CLI for TACDev |
 | `FTDICheck` | executable (Windows only) | FTDI driver validation tool |
 | Test executables | executables | Unit and integration tests |
@@ -30,6 +30,15 @@ This subtree has **no Qt dependency**. It produces:
 | Ninja | any | Install via `sudo apt install ninja-build` |
 | libudev-dev | any | `sudo apt install libudev-dev` (required for hidapi) |
 
+## Prerequisites (macOS)
+
+| Tool | Version | Notes |
+|------|---------|-------|
+| Xcode Command Line Tools | current | Provides Clang and Apple system frameworks |
+| CMake | 3.22+ | Must be on `PATH` |
+| Ninja | any | Must be on `PATH` |
+| FTDI D2XX driver | 1.4.30 | Downloaded and extracted automatically during CMake configure; `curl`, `hdiutil`, `lipo`, and `install_name_tool` are required |
+
 ---
 
 ## Build (Windows)
@@ -52,17 +61,34 @@ cmake --build build/non-gui
 
 Outputs land in `non-gui/__Builds/Linux/Release/bin/` and `lib/`.
 
+## Build (macOS)
+
+The non-GUI build does not require Qt. During configure, CMake invokes
+`non-gui/bootstrap-macos-ftdi.sh` to download the FTDI D2XX 1.4.30 DMG to
+`third-party/D2XX1.4.30.dmg`, mount it, and stage the `libftd2xx` library. Run:
+
+```bash
+./non-gui/build-macos.sh Release
+```
+
+Set `MACOS_ARCH=arm64` or `MACOS_ARCH=x86_64` to select a target architecture.
+The downloaded DMG is reused on later builds. To use an existing dylib instead,
+set `FTD2XX_LIBRARY=/path/to/libftd2xx.dylib`. The build stages a normalized
+copy under `non-gui/__Builds/MacOS/<architecture>/<configuration>/lib/`.
+
 ---
 
 ## FTDI Bootstrap (automatic)
 
-The FTDI `ftd2xx` library is downloaded and extracted automatically during
-`cmake` configure. On first configure, CMake fetches the CDM driver archive
-and places `ftd2xx.lib` / `ftd2xx.dll` under `__Builds\x64\` (Windows) or
-`__Builds\Linux\` (Linux).
+The FTDI `ftd2xx` library is bootstrapped automatically during CMake configure.
+Windows and Linux fetch and extract their archives. macOS calls
+`bootstrap-macos-ftdi.sh` to download and mount `D2XX1.4.30.dmg` and stage the
+D2XX dylib. The macOS DMG is cached at
+`third-party/D2XX1.4.30.dmg`; Windows and Linux archives are cached under
+`third-party/` as well.
 
-If your machine has no internet access, manually place the archive at
-`third-party\CDM-v2.12.36.4-WHQL-Certified.zip` before running cmake.
+For offline macOS builds, place a valid FTDI D2XX 1.4.30 DMG at
+`third-party/D2XX1.4.30.dmg`, or set `FTD2XX_LIBRARY` to an existing dylib.
 
 ---
 
@@ -125,6 +151,7 @@ test_stringutils.exe
 | File | Location after build |
 |------|---------------------|
 | `TACDev.dll` | `non-gui/__Builds/x64/Release/bin/TACDev.dll` |
+| `libTACDev.dylib` | `non-gui/__Builds/MacOS/<architecture>/Release/lib/libTACDev.dylib` |
 | `TACDev.lib` | `non-gui/__Builds/x64/Release/lib/TACDev.lib` |
 | `TACDev.h` | `non-gui/tacdev/TACDev.h` |
 | `ftd2xx.dll` | copy from `__Builds/x64/Release/bin/` |
