@@ -44,14 +44,21 @@ target_link_libraries(TACDev PRIVATE
     serialport
 )
 
-if(WIN32)
+if(WIN32 OR APPLE)
     if(COMMAND link_ftd2xx)
         link_ftd2xx(TACDev)
     endif()
+endif()
+
+if(WIN32)
     target_link_libraries(TACDev PRIVATE
         Advapi32
         SetupAPI
         cfgmgr32
+    )
+elseif(APPLE)
+    set_target_properties(TACDev PROPERTIES
+        INSTALL_RPATH "@loader_path"
     )
 endif()
 

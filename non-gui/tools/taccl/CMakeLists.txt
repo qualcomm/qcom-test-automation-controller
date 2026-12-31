@@ -26,11 +26,16 @@ set(CMAKE_AUTORCC OFF)
 # Options
 # ---------------------------------------------------------------------------
 
-# Where to find TACDev.h. Defaults to the sibling interfaces directory in the
-# qtac-cli-main repo, but can be overridden when building outside the tree.
+# Prefer the matching TACDev API from this non-gui tree. Fall back to the
+# shared interface headers when this CLI is built outside the repository.
+set(_TACDEV_DEFAULT_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../tacdev")
+if(NOT EXISTS "${_TACDEV_DEFAULT_INCLUDE_DIR}/TACDev.h")
+    set(_TACDEV_DEFAULT_INCLUDE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../../interfaces/C++/TACDev")
+endif()
 set(TACDEV_INCLUDE_DIR
-    "${CMAKE_CURRENT_SOURCE_DIR}/../../../interfaces/C++/TACDev"
+    "${_TACDEV_DEFAULT_INCLUDE_DIR}"
     CACHE PATH "Directory containing TACDev.h")
+unset(_TACDEV_DEFAULT_INCLUDE_DIR)
 
 # Where to find TACDev.lib (import library on Windows) or libTACDev.so (Linux).
 # On Windows the import lib (TACDev.lib / TACDevd.lib) is typically produced

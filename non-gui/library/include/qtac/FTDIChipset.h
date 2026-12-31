@@ -94,6 +94,7 @@ private:
 	void setupPortName();
 	static PlatformID nameToPlatform(const qtac::ByteArray& deviceName);
 	static void linuxTraversal();
+	static void macOSTraversal();
 	static void windowsTraversal();
 
 	HashType        _hash{0};

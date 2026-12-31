@@ -10,8 +10,6 @@ if(WIN32)
 endif()
 
 if(UNIX)
-    list(APPEND QTAC_CORE_DEFINITIONS __X86_64__)
-
     set(QTAC_CORE_CXX_FLAGS
         -Werror
         -Wno-unused-result
@@ -29,12 +27,21 @@ if(UNIX)
         -fPIC
     )
 
-    set(QTAC_CORE_LINK_FLAGS
-        -Wl,--rpath=$ORIGIN
-        -Wl,--rpath=$ORIGIN/lib
-        -Wl,--rpath=$ORIGIN/../lib
-        -fPIC
-    )
+    if(APPLE)
+        # Match the existing interface style without failing AppleClang -Werror.
+        list(APPEND QTAC_CORE_CXX_FLAGS
+            -Wno-inconsistent-missing-override
+            -Wno-deprecated-declarations)
+        # Mach-O uses install names and CMake-managed runtime paths.
+        set(QTAC_CORE_LINK_FLAGS)
+    else()
+        set(QTAC_CORE_LINK_FLAGS
+            -Wl,--rpath=$ORIGIN
+            -Wl,--rpath=$ORIGIN/lib
+            -Wl,--rpath=$ORIGIN/../lib
+            -fPIC
+        )
+    endif()
 endif()
 
 # Architecture-specific definitions
@@ -42,18 +49,15 @@ if(CMAKE_SIZEOF_VOID_P EQUAL 4)
     message(STATUS "qtac-core: Building 32 bit")
     if(WIN32)
         list(APPEND QTAC_CORE_DEFINITIONS _WIN32)
-    elseif(UNIX)
-        list(APPEND QTAC_CORE_DEFINITIONS __i386__)
     endif()
     set(QTAC_WINTARGET "Win32")
-elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "ARM64|aarch64" OR CMAKE_GENERATOR_PLATFORM STREQUAL "ARM64")
+elseif(CMAKE_SYSTEM_PROCESSOR MATCHES "ARM64|arm64|aarch64"
+        OR CMAKE_GENERATOR_PLATFORM STREQUAL "ARM64"
+        OR CMAKE_OSX_ARCHITECTURES MATCHES "arm64")
     message(STATUS "qtac-core: Building ARM64")
     set(QTAC_WINTARGET "ARM64")
 else()
     message(STATUS "qtac-core: Building 64 bit")
-    if(UNIX)
-        list(APPEND QTAC_CORE_DEFINITIONS __X86_64__)
-    endif()
     set(QTAC_WINTARGET "x64")
 endif()
 
@@ -63,6 +67,8 @@ if(CMAKE_BUILD_TYPE STREQUAL "Debug")
     if(WIN32)
         set(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} /Zi")
         set(QTAC_CONFIGURATION "${QTAC_WINTARGET}/Debug")
+    elseif(APPLE)
+        set(QTAC_CONFIGURATION "MacOS/${QTAC_WINTARGET}/Debug")
     else()
         set(QTAC_CONFIGURATION "Linux/Debug")
     endif()
@@ -70,6 +76,8 @@ else()
     list(APPEND QTAC_CORE_DEFINITIONS _NDEBUG NDEBUG)
     if(WIN32)
         set(QTAC_CONFIGURATION "${QTAC_WINTARGET}/Release")
+    elseif(APPLE)
+        set(QTAC_CONFIGURATION "MacOS/${QTAC_WINTARGET}/Release")
     else()
         set(QTAC_CONFIGURATION "Linux/Release")
     endif()
